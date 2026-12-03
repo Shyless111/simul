@@ -40,6 +40,8 @@ python -m http.server 8080 --bind 127.0.0.1
 
 ## 内容和结果
 
+- `code/` 包含 Brier V2 训练源码、共享推理/底座/数据加载依赖、MLP 评测入口、测试与运行说明；首页 Code 链接指向匿名源码浏览器。
+
 - 当前按 Brier V2 + MLP 方法编写，标题为描述性工作标题，没有擅自扩写 BRIER 缩略词。
 - 图表包含 epoch 4 的全部 48 个已记录阈值；滑块只选择实测点，不插值、不平滑、不筛选 Pareto 前沿。
 - `assets/results.csv` 包含全部 96 条已记录结果，保留原始精度，仅包含数值和评测字段。`assets/results.js` 是对应的 epoch 4 数据。
