@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Brier-gain supervision for a lightweight read/write policy in streaming sign language translation. Anonymous research project page.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>Brier-Gain Supervision for Streaming Sign Language Translation</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/results.js" defer></script>
+  <script src="page.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar wrap">
+  <a class="brand" href="#" aria-label="Brier project home"><img src="assets/mark.svg" width="28" height="28" alt="">BRIER<span>/</span></a>
+  <nav aria-label="Main navigation"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a></nav>
+  <span class="review-label">Anonymous project</span>
+</header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="title">
+    <p class="eyebrow">STREAMING SIGN LANGUAGE TRANSLATION</p>
+    <h1 id="title">Learning when to wait.<br><em>And when to translate.</em></h1>
+    <p class="paper-title">Brier-Gain Supervision for a Lightweight Read/Write Policy</p>
+    <p class="authors">Anonymous Authors</p>
+    <p class="hero-copy">A small policy learns the value of more visual context,<br class="desktop"> turning a frozen sign language translator into a streaming system.</p>
+    <div class="actions"><a class="button primary" href="#method">Explore the method</a><a class="button" href="assets/results.csv" download>Download results</a></div>
+    <p class="availability">Method &amp; experimental results · Paper and code are not released on this page.</p>
+  </section>
+
+  <section class="teaser wrap" aria-labelledby="teaser-title">
+    <div class="teaser-heading"><h2 id="teaser-title">More context, or the next token?</h2><span>A causal decision at every step</span></div>
+    <div class="pipeline">
+      <div class="visual-input">
+        <p class="small-label">OBSERVED POSE PREFIX</p>
+        <svg viewBox="0 0 300 128" role="img" aria-label="Schematic pose sequence with three observed frames and one hidden future frame">
+          <defs><g id="pose"><circle cx="0" cy="-31" r="9"/><path d="M0-21V18M-20-10L0-16 20-10M0 18L-16 42M0 18L16 42"/></g></defs>
+          <g fill="none" stroke="#16877d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <use href="#pose" x="40" y="58"/><path d="M20 48L12 27M60 48L72 34"/>
+            <use href="#pose" x="113" y="58"/><path d="M93 48L77 38M133 48L144 22"/>
+            <use href="#pose" x="186" y="58"/><path d="M166 48L156 23M206 48L217 37"/>
+            <g opacity=".2"><use href="#pose" x="259" y="58"/><path d="M239 48L229 28M279 48L289 24"/></g>
+          </g>
+          <path d="M224 9V111" stroke="#bdcbc9" stroke-dasharray="4 5"/>
+          <text x="30" y="122" fill="#56716c" font-size="11" font-family="sans-serif">Visible now</text><text x="242" y="122" fill="#7a8584" font-size="11" font-family="sans-serif">Future</text>
+        </svg>
+        <span class="diagram-note">Schematic illustration</span>
+      </div>
+      <span class="connector" aria-hidden="true">→</span>
+      <div class="translator"><span class="small-label">FROZEN TRANSLATOR</span><strong>Pose encoder<br>+ mT5 decoder</strong><span class="state">Prefix state h<sub>i</sub> · 768 dimensions</span></div>
+      <span class="connector" aria-hidden="true">→</span>
+      <div class="policy"><span class="small-label">TRAINABLE POLICY</span><strong>98,561<span>parameters</span></strong><span class="state">LayerNorm · MLP · Sigmoid</span></div>
+      <div class="decisions"><div><span class="decision read">READ</span><p>q &gt; α<br><span>Observe 10 more frames</span></p></div><div><span class="decision write">WRITE</span><p>q ≤ α<br><span>Commit the next token</span></p></div></div>
+    </div>
+    <p class="teaser-caption">Full-video context teaches the policy during training. At inference, decisions use only the observed prefix and committed text.</p>
+  </section>
+
+  <section id="overview" class="overview wrap section-space">
+    <div class="section-intro"><p class="eyebrow">THE IDEA</p><h2>Wait for evidence.<br><em>Not a fixed schedule.</em></h2></div>
+    <div class="prose"><p>Streaming sign language translation must balance two competing needs: seeing enough of a sign to translate it, and producing text before the video ends.</p><p>We train a lightweight read/write policy on a frozen, prefix-adapted Uni-Sign translator. The supervision is the <strong>signed reduction in multiclass Brier risk</strong> between a prefix-conditioned prediction and a full-video prediction, evaluated on the same reference token.</p><p>The policy maps the current decoder state to a read score. A tunable threshold controls whether the system reads more video or commits a greedy token, without revising previously emitted text.</p></div>
+  </section>
+
+  <section id="method" class="method section-space">
+    <div class="wrap"><p class="eyebrow">HOW IT WORKS</p><h2>Learn from the future.<br><em>Decide from the present.</em></h2>
+      <div class="method-grid">
+        <article><span class="method-label">TRAINING SUPERVISION</span><h3>Compare two views of the same token.</h3><p>The frozen translator sees a sampled video prefix and the full video under identical teacher-forced reference histories.</p><div class="equation">g<sub>i</sub> = B(p<sub>i</sub><sup>prefix</sup>, y<sub>i</sub>) − B(p<sub>i</sub><sup>full</sup>, y<sub>i</sub>)</div><p class="explanation">Positive gain means the full video lowers reference-token risk. Negative gain is retained. This compares the prefix to the full video, rather than measuring the next chunk’s marginal benefit.</p></article>
+        <article><span class="method-label">POLICY LEARNING</span><h3>Update only a small MLP.</h3><p>Layer-normalized prefix decoder states feed a 768 → 128 → 1 MLP with GELU and a sigmoid output.</p><div class="equation">ℒ = −mean(q<sub>i</sub> z<sub>i</sub>) + 0.05 mean(q<sub>i</sub>²)</div><p class="explanation">z is the signed gain standardized over valid tokens in the policy batch. q is a relative READ score; it is not a calibrated probability or a direct estimate of gain.</p></article>
+      </div>
+      <div class="inference"><h3>At inference</h3><p>Start with 10 frames. For a non-EOS candidate, <strong>READ if q &gt; α</strong>; otherwise WRITE one greedy token. READ adds 10 frames and re-encodes the visible prefix. An early EOS forces READ; once the full video is observed, the policy is bypassed.</p><span class="pill">Observed video only</span><span class="pill">Generated text history</span><span class="pill">Append-only output</span></div>
+      <details class="technical"><summary>Training details &amp; Brier risk definition</summary><div class="detail-body"><p><strong>B(p, y) = Σ<sub>v</sub> p<sub>v</sub>² − 2p<sub>y</sub> + 1.</strong> The multiclass risk is summed over the full vocabulary without vocabulary-size normalization.</p><p>Training prefixes are sampled uniformly from 20, 30, 40, … frames, strictly before the video ends. PAD, reference EOS, and prefix-argmax EOS positions are excluded. Valid tokens from up to 16 videos form a policy batch. Gain standardization uses population variance with ε = 10<sup>−5</sup>.</p><p>CSL-Daily pose-only training uses 18,401 videos, 5 policy epochs, AdamW with learning rate 10<sup>−4</sup> and weight decay 10<sup>−4</sup>, and gradient norm clipping at 1. The translator remains frozen throughout policy training.</p></div></details>
+    </div>
+  </section>
+
+  <section id="results" class="wrap section-space">
+    <div class="results-heading"><div><p class="eyebrow">EXPERIMENTAL SNAPSHOT</p><h2>A tunable balance<br><em>of quality and delay.</em></h2></div><p>CSL-Daily · 1,176 test videos per point<br>Frozen checkpoint · Epoch 4 policy<br>Greedy decoding · 30 FPS · No revisions</p></div>
+    <div class="results-explorer">
+      <div class="chart"><div class="chart-heading"><span><i aria-hidden="true"></i>Brier V2 + MLP</span><span>All 48 measured epoch-4 points</span></div><div class="plot"><img src="assets/quality-latency.svg" width="800" height="370" alt="All 48 measured epoch-4 quality versus token average lagging results, connected in latency order without smoothing."><svg id="marker-overlay" viewBox="0 0 800 370" aria-hidden="true"><circle id="selected-point" cx="250.32" cy="113.29" r="8"/></svg></div><p class="chart-note">Lines connect measurements; intermediate performance is not inferred. Average lagging measures source delay, not wall-clock runtime.</p></div>
+      <div class="operating-point"><p class="small-label">EXPLORE AN OPERATING POINT</p><label for="threshold">READ threshold α <output id="alpha" for="threshold">0.045</output></label><input id="threshold" type="range" min="0" max="47" value="19" step="1" aria-describedby="slider-hint" disabled><div class="range-labels"><span>Wait more</span><span>Write earlier</span></div><p id="slider-hint">Each step selects a measured threshold.</p><div class="metric"><span>Translation quality</span><strong id="bleu">22.51 <small>BLEU-4</small></strong></div><div class="metric"><span>Token average lagging</span><strong id="latency">1,514 <small>ms</small></strong></div><div class="secondary-metric">Character AL <span id="character-latency">1,621 ms</span></div><p class="point-note" aria-live="polite" id="point-status">Epoch 4 · α = 0.045 · 1,176 samples</p><noscript><p>Enable JavaScript to explore the measured operating points. The chart and downloadable results remain available.</p></noscript></div>
+    </div>
+    <details class="technical"><summary>Selected measurements in table form</summary><div class="table-scroll"><table><caption>Illustrative measured operating points, epoch 4</caption><thead><tr><th scope="col">Threshold α</th><th scope="col">BLEU-4</th><th scope="col">Token AL (ms)</th><th scope="col">Character AL (ms)</th></tr></thead><tbody><tr><td>0.75</td><td>21.723</td><td>981.9</td><td>1,072.3</td></tr><tr><td>0.5</td><td>21.892</td><td>1,080.3</td><td>1,167.3</td></tr><tr><td>0.045</td><td>22.508</td><td>1,513.7</td><td>1,621.3</td></tr><tr><td>0.01</td><td>23.016</td><td>1,911.5</td><td>2,022.6</td></tr><tr><td>0.0075</td><td>23.007</td><td>2,016.0</td><td>2,125.9</td></tr><tr><td>0</td><td>23.726</td><td>4,446.1</td><td>4,446.1</td></tr></tbody></table></div></details>
+    <aside class="protocol"><h3>How to read these results</h3><p>These are exploratory results from a single training seed. The base checkpoint and policy analyses used the test set; epoch 4 was manually chosen for denser threshold evaluation. This is not an independent final test or a controlled loss-only ablation. No statistical significance or state-of-the-art claim is made. Every recorded point has zero normalized erasure (NE = 0).</p><a href="assets/results.csv" download>Download all 96 recorded results (CSV)</a></aside>
+  </section>
+</main>
+<footer class="wrap"><a class="brand" href="#">BRIER<span>/</span></a><p>Anonymous Authors · Research project page</p><a href="#main">Back to top</a></footer>
+</body>
+</html>
