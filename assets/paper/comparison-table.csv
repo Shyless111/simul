@@ -1,0 +1,17 @@
+category,method,csl_daily_al_ms,csl_daily_bleu,csl_daily_rouge_l,phoenix2014t_al_ms,phoenix2014t_bleu,phoenix2014t_rouge_l,how2sign_al_ms,how2sign_bleu,how2sign_rouge_l
+Offline SLT,SLRT,4259,3.03,19.67,†,10.19,31.10,–,–,–
+Offline SLT,GFSLT-VLP,†,11.00,36.44,†,21.44,42.49,–,–,–
+Offline SLT,FLa-LLM,†,14.20,37.25,†,23.09,45.27,†,9.66,27.81
+Offline SLT,Sign2GPT,†,15.40,42.36,†,22.52,48.90,–,–,–
+Offline SLT,SignLLM,†,15.75,39.91,†,23.40,44.49,–,–,–
+Offline SLT,C²RL,†,21.61,48.21,†,26.75,50.96,†,9.37,27.02
+Offline SLT,CV-SLT,†,28.94,57.06,†,29.27,54.33,–,–,–
+Offline SLT,Uni-Sign,†,25.61,54.92,–,–,–,†,14.90,36.00
+Simultaneous SLT,SimulSLT (k=1),3370,13.88,43.18,3885,22.65,49.47,–,–,–
+Simultaneous SLT,SimulSLT (k=7),3370,13.88,43.18,3885,22.65,49.47,–,–,–
+Simultaneous SLT,CTL++♣ (m=0),2427,14.46,41.68,3061,23.75,48.34,–,–,–
+Simultaneous SLT,CTL++♣ (m=6),2427,14.46,41.68,3061,23.75,48.34,–,–,–
+Simultaneous SLT,ReSCUE♣ (k=0),2438,24.72,54.02,1327,23.68,46.26,1457,15.22,34.86
+Simultaneous SLT,ReSCUE♣ (k=6),2438,24.72,54.02,1327,23.68,46.26,1457,15.22,34.86
+Simultaneous SLT,Ours (k=0),1960,23.81,–,–,–,–,–,–,–
+Simultaneous SLT,Ours (k=6),1960,23.81,–,–,–,–,–,–,–

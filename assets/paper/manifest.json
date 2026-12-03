@@ -1,0 +1,71 @@
+{
+  "source_title": "Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation",
+  "source_sha256": "c116c907e361f42cfcde35a91c4818eced35af047a03c83deb163150c4c28ab2",
+  "source_pages": 10,
+  "images": {
+    "offline-vs-streaming.png": {
+      "page": 1,
+      "clip": [
+        304,
+        218,
+        525,
+        380
+      ],
+      "figure": "1"
+    },
+    "three-stage-framework.png": {
+      "page": 4,
+      "clip": [
+        69,
+        69,
+        526,
+        256
+      ],
+      "figure": "2"
+    },
+    "comparison-table.png": {
+      "page": 6,
+      "clip": [
+        71,
+        70,
+        524,
+        290
+      ],
+      "table": "1"
+    },
+    "draft-comparison.png": {
+      "page": 6,
+      "figures": [
+        "3"
+      ],
+      "embedded_image": true,
+      "status": "draft panel; not presented as validated SLT results"
+    },
+    "draft-ablation.png": {
+      "page": 8,
+      "figures": [
+        "5",
+        "6",
+        "7"
+      ],
+      "embedded_image": true,
+      "status": "draft panel; not presented as validated SLT results"
+    }
+  },
+  "table": {
+    "page": 6,
+    "rows": 16,
+    "policy": "Transcribed as printed; missing entries and duplicate values retained."
+  },
+  "not_extracted": {
+    "figure_4": "Caption only; no corresponding graphic in supplied PDF."
+  },
+  "files": {
+    "comparison-table.csv": "57d1756921a7364d41544239c913f2644ebea805d9a6aea7fa887cbf8b150ece",
+    "comparison-table.png": "5c8d59e986c7ce4b6252b0f5402452e51646bd82fc790bddc39378a30f6f3745",
+    "draft-ablation.png": "71dab18b792eedf8b75ca666735014839f4f72af0ab398959d7391a9aaafc986",
+    "draft-comparison.png": "e8e8aabed65aaf1342513e6d7411b552c6896bb15fc8f05009a14948dfa917d4",
+    "offline-vs-streaming.png": "7b9f050667a32aac253a4995368404c609e032c370db94017d7f3237abdfc800",
+    "three-stage-framework.png": "c500faf0684832f09f849d0a4302f0437e6ed3b79a1484aa8ce3c01e96d999fb"
+  }
+}

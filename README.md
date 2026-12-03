@@ -1,4 +1,4 @@
-# Brier 匿名项目页
+# Is the Context Enough? 匿名项目页
 
 纯静态论文项目页，无构建步骤，无第三方依赖、字体、跟踪脚本或远程素材。页面使用英文，作者统一为 Anonymous Authors。
 
@@ -57,3 +57,9 @@ python -m http.server 8080 --bind 127.0.0.1
 - Academic Project Page Template：https://github.com/eliahuhorwitz/Academic-project-page-template
 
 后续修改主要在 index.html（文案）、style.css（样式）、page.js（实测点选择）。没有框架或构建配置。
+
+## 论文图表
+
+首页标题已采用所提供的匿名论文标题。`assets/paper/` 收录论文中的动机图、三阶段方法图、表1原图与逐项转录CSV，以及明确标为草稿的其他图。所有图片只保留像素，不包含PDF作者元数据或本地路径。
+
+表1保留原稿的缺项和重复数值。图3的语言对标签与SLT数据集不一致，因此放在草稿折叠区；图5–7使用同一嵌入图，仅展示一次；图4只有图注，未生成示意结果。原有96条阈值扫描数据作为独立实现记录保留，与论文表格分开说明。未上传整份PDF，也未修改论文原文件。
