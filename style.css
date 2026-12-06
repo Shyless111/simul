@@ -2,8 +2,8 @@
 @media(min-width:1000px){.small-label,.operating-point .small-label,.range-labels,#slider-hint,.point-note{font-size:12px}}@media(max-width:1000px){.wrap{width:calc(100% - 48px)}.overview{gap:45px}.results-explorer{grid-template-columns:minmax(0,1fr) 240px}.chart-heading{align-items:flex-start;flex-direction:column;gap:3px}.operating-point{padding:24px 18px}}@media(max-width:680px){.wrap{width:calc(100% - 36px)}.topbar{height:72px}.topbar nav{gap:18px}.topbar nav a{font-size:13px}.hero{padding:49px 0 35px}.hero h1{font-size:clamp(2.4rem,8vw,3.3rem)}.authors{font-size:14px}.button{padding:10px 15px;font-size:13px}.small-label{font-size:10px}.teaser-caption{font-size:12px;padding:15px 18px}.section-space{padding-block:38px}.overview{grid-template-columns:1fr;gap:20px}.overview h2{margin-bottom:5px}.results-heading{display:block;margin-bottom:25px}.results-heading>p{padding-top:0;margin:22px 0 0}.results-explorer{grid-template-columns:1fr}.chart{padding:18px 8px 20px}.chart-heading{padding:0 16px;flex-direction:row;font-size:10px}.chart-note{font-size:11px}.operating-point{border-left:0;border-top:1px solid var(--line);padding:24px}.operating-point .small-label{font-size:12px;margin-bottom:16px}.range-labels,#slider-hint,.point-note{font-size:12px}.metric{display:flex;justify-content:space-between;align-items:center}.metric>strong{font-size:24px}.metric>span{font-size:13px}.secondary-metric{font-size:13px}.protocol{padding:20px}.protocol p{font-size:13px}footer{flex-wrap:wrap;gap:15px}footer p{order:3;width:100%;font-size:12px}footer a:last-child{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}@media print{.topbar nav,.actions,input,.range-labels,#slider-hint,footer>a:last-child{display:none}.section-space{padding-block:30px}.wrap{width:100%}.results-explorer{break-inside:avoid}body{font-size:12px}.hero{padding-block:30px}.hero h1{font-size:40px}}
 
-.paper-figure{margin:32px 0}.paper-figure a{display:block}.paper-figure img{display:block;max-width:100%;width:100%;height:auto;background:white}.paper-figure figcaption{font-size:14px;line-height:1.75;color:var(--muted);margin-top:18px}.paper-figure figcaption strong{color:var(--ink)}.motivation-figure{max-width:690px;margin:0 auto 85px;padding:24px;border:1px solid var(--line);border-radius:10px}.framework-figure{background:white;border:1px solid var(--line);border-radius:10px;padding:24px;margin:35px 0 48px}.framework-figure figcaption{border-top:1px solid var(--line);padding-top:18px}.manuscript-results{border-bottom:1px solid var(--line)}.table-footnote{font-size:13px;line-height:1.8;color:var(--muted);margin:16px 0}.paper-downloads{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:13px;margin:20px 0 30px}.manuscript-drafts .paper-figure{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px}.manuscript-drafts .repeated-draft{max-width:480px;margin-inline:auto}.manuscript-drafts .detail-body{max-width:850px}.hero h1{font-size:clamp(2.65rem,5.1vw,4.2rem)}
-@media(max-width:680px){.motivation-figure{width:calc(100% - 36px);padding:15px;margin-bottom:55px}.framework-figure{padding:14px;margin-top:27px}.paper-figure figcaption{font-size:13px}.manuscript-drafts .paper-figure{padding:14px}.hero h1{font-size:clamp(2.25rem,7.8vw,3.3rem)}}
+.paper-figure{margin:32px 0}.paper-figure a{display:block}.paper-figure img{display:block;max-width:100%;width:100%;height:auto;background:white}.paper-figure figcaption{font-size:14px;line-height:1.75;color:var(--muted);margin-top:18px}.paper-figure figcaption strong{color:var(--ink)}.motivation-figure{max-width:690px;margin:0 auto 85px;padding:24px;border:1px solid var(--line);border-radius:10px}.manuscript-results{border-bottom:1px solid var(--line)}.table-footnote{font-size:13px;line-height:1.8;color:var(--muted);margin:16px 0}.paper-downloads{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:13px;margin:20px 0 30px}.manuscript-drafts .paper-figure{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px}.manuscript-drafts .repeated-draft{max-width:480px;margin-inline:auto}.manuscript-drafts .detail-body{max-width:850px}.hero h1{font-size:clamp(2.65rem,5.1vw,4.2rem)}
+@media(max-width:680px){.motivation-figure{width:calc(100% - 36px);padding:15px;margin-bottom:55px}.paper-figure figcaption{font-size:13px}.manuscript-drafts .paper-figure{padding:14px}.hero h1{font-size:clamp(2.25rem,7.8vw,3.3rem)}}
 
 /* Research page header and qualitative gallery. */
 .topbar {
@@ -47,10 +47,19 @@
   padding-block: 44px 48px;
 }
 .overview h2, .method h2, .demo-heading, .manuscript-results > h2 { text-align: center; }
-.framework-figure, .comparison-figure {
+.comparison-figure {
   max-width: 1000px;
   margin: 20px auto;
 }
+.method .wrap { width: calc(100% - 40px); max-width: 1420px; }
+.framework-figure { margin: 18px 0 0; }
+.framework-diagram {
+  overflow-x: auto;
+  background: white;
+  border: 1px solid var(--line);
+}
+.framework-diagram img { min-width: 780px; }
+.framework-diagram:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 .framework-figure figcaption, .comparison-figure figcaption {
   max-width: 740px;
   margin-inline: auto;
@@ -83,7 +92,7 @@
 }
 .demo-playback {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  grid-template-columns: min(41%, 186px) minmax(0, 1fr);
   align-items: start;
   gap: 12px;
 }
@@ -92,7 +101,6 @@
   gap: 8px;
 }
 .demo-output > div {
-  min-height: 82px;
   padding: 9px 10px;
   background: white;
   border: 1px solid #dbe5ec;
@@ -114,17 +122,12 @@
   overflow-wrap: anywhere;
 }
 .demo-waiting { color: var(--muted); }
-.demo-timings {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 14px 0;
-  font-size: .85rem;
+.demo-output .demo-timing {
+  margin: 0 0 5px;
+  font-size: .8rem;
   color: var(--muted);
 }
-.demo-timings dt { line-height: 1.4; }
-.demo-timings dd { margin: 3px 0 0; color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
-.demo-transcript { border-top: 1px solid var(--line); padding-top: 9px; font-size: .875rem; }
+.demo-transcript { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 9px; font-size: .875rem; }
 .demo-transcript summary { cursor: pointer; }
 .demo-transcript p { margin: 9px 0 3px; }
 .demo-transcript ol { margin: 0; padding-left: 22px; }

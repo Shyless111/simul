@@ -47,7 +47,9 @@
     <div class="wrap">
       <h2>Method</h2>
       <figure class="paper-figure framework-figure">
-        <a href="assets/paper/three-stage-framework.png" target="_blank" rel="noopener"><img src="assets/paper/three-stage-framework.png" width="1828" height="748" loading="lazy" alt="Three stages: offline translation training, prefix adaptation, and Brier-guided policy learning with a frozen translator."></a>
+        <div class="framework-diagram" role="region" aria-label="Three-stage framework diagram" tabindex="0">
+          <a href="assets/paper/three-stage-framework.png" target="_blank" rel="noopener"><img src="assets/paper/three-stage-framework.png" width="1828" height="748" loading="lazy" alt="Three stages: offline translation training, prefix adaptation, and Brier-guided policy learning with a frozen translator."></a>
+        </div>
         <figcaption>We train an offline translator, adapt it to partial video, then freeze it and train a policy with Brier gain to decide when to read more frames or emit the next token.</figcaption>
       </figure>
     </div>
@@ -64,18 +66,16 @@
           <div class="demo-output">
             <div>
               <h4>Brier policy</h4>
+              <p class="demo-timing">First text at <time datetime="PT0.40S">0.40 s</time></p>
               <p class="demo-stream"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="de" hidden></span></p>
             </div>
             <div>
               <h4>Full-video decoding</h4>
+              <p class="demo-timing">First text at <time datetime="PT4.24S">4.24 s</time></p>
               <p class="demo-full"><span class="demo-waiting">Waiting for the video to end…</span><span class="demo-text" lang="de" hidden></span></p>
             </div>
           </div>
         </div>
-        <dl class="demo-timings">
-          <div><dt>Brier first text</dt><dd>0.40 s</dd></div>
-          <div><dt>Full-video first text</dt><dd>4.24 s</dd></div>
-        </dl>
         <details class="demo-transcript">
           <summary>Transcript and timing</summary>
           <p><strong>Brier emissions</strong></p>
@@ -99,18 +99,16 @@
           <div class="demo-output">
             <div>
               <h4>Brier policy</h4>
+              <p class="demo-timing">First text at <time datetime="PT0.40S">0.40 s</time></p>
               <p class="demo-stream"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="de" hidden></span></p>
             </div>
             <div>
               <h4>Full-video decoding</h4>
+              <p class="demo-timing">First text at <time datetime="PT5.16S">5.16 s</time></p>
               <p class="demo-full"><span class="demo-waiting">Waiting for the video to end…</span><span class="demo-text" lang="de" hidden></span></p>
             </div>
           </div>
         </div>
-        <dl class="demo-timings">
-          <div><dt>Brier first text</dt><dd>0.40 s</dd></div>
-          <div><dt>Full-video first text</dt><dd>5.16 s</dd></div>
-        </dl>
         <details class="demo-transcript">
           <summary>Transcript and timing</summary>
           <p><strong>Brier emissions</strong></p>
@@ -135,18 +133,16 @@
           <div class="demo-output">
             <div>
               <h4>Brier policy</h4>
+              <p class="demo-timing">First text at <time datetime="PT0.40S">0.40 s</time></p>
               <p class="demo-stream"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="de" hidden></span></p>
             </div>
             <div>
               <h4>Full-video decoding</h4>
+              <p class="demo-timing">First text at <time datetime="PT4.04S">4.04 s</time></p>
               <p class="demo-full"><span class="demo-waiting">Waiting for the video to end…</span><span class="demo-text" lang="de" hidden></span></p>
             </div>
           </div>
         </div>
-        <dl class="demo-timings">
-          <div><dt>Brier first text</dt><dd>0.40 s</dd></div>
-          <div><dt>Full-video first text</dt><dd>4.04 s</dd></div>
-        </dl>
         <details class="demo-transcript">
           <summary>Transcript and timing</summary>
           <p><strong>Brier emissions</strong></p>
