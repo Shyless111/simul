@@ -28,8 +28,8 @@ for (const card of document.querySelectorAll(".demo-card")) {
     video.addEventListener(event, () => update(video.currentTime));
   }
   if ("requestVideoFrameCallback" in video) {
-    const updateFrame = (_, frame) => {
-      update(frame.mediaTime);
+    const updateFrame = () => {
+      update(video.currentTime);
       video.requestVideoFrameCallback(updateFrame);
     };
     video.requestVideoFrameCallback(updateFrame);
