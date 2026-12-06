@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Is the Context Enough? A three-stage framework for simultaneous sign language translation, with manuscript figures, comparison tables and anonymous source code.">
+  <meta name="description" content="Is the Context Enough? A three-stage framework for simultaneous sign language translation, with streaming translation videos, manuscript figures and anonymous source code.">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <title>Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation</title>
@@ -11,65 +11,40 @@
   <link rel="stylesheet" href="style.css">
   <script src="assets/results.js" defer></script>
   <script src="page.js" defer></script>
+  <script src="demos.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar wrap">
   <a class="brand" href="#" aria-label="Brier project home"><img src="assets/mark.svg" width="28" height="28" alt="">BRIER<span>/</span></a>
-  <nav aria-label="Main navigation"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#paper-results">Results</a></nav>
-  <span class="review-label">Anonymous project</span>
+  <nav aria-label="Main navigation"><a href="#overview">Abstract</a><a href="#method">Method</a><a href="#demos">Demos</a><a href="#paper-results">Results</a></nav>
 </header>
 <main id="main">
   <section class="hero wrap" aria-labelledby="title">
-    <p class="eyebrow">STREAMING SIGN LANGUAGE TRANSLATION</p>
-    <h1 id="title">Is the Context Enough?<br><em>Learning When to Emit</em></h1>
-    <p class="paper-title">in Simultaneous Sign Language Translation</p>
-    <p class="authors">Anonymous Authors · Anonymous ACL submission</p>
-    <p class="hero-copy">Offline training. Prefix adaptation. Brier-guided emission.<br class="desktop"> A three-stage framework for translating sign language as it arrives.</p>
-    <div class="actions"><a class="button primary" href="https://anonymous.4open.science/r/simul-C07E/code/" target="_blank" rel="noopener noreferrer">Code</a><a class="button" href="#method">Explore the method</a></div>
-    <p class="availability">Source code and manuscript figures available · Checkpoints are not included.</p>
-  </section>
-
-  <section class="teaser wrap" aria-labelledby="teaser-title">
-    <div class="teaser-heading"><h2 id="teaser-title">More context, or the next token?</h2><span>A causal decision at every step</span></div>
-    <div class="pipeline">
-      <div class="visual-input">
-        <p class="small-label">OBSERVED POSE PREFIX</p>
-        <svg viewBox="0 0 300 128" role="img" aria-label="Schematic pose sequence with three observed frames and one hidden future frame">
-          <defs><g id="pose"><circle cx="0" cy="-31" r="9"/><path d="M0-21V18M-20-10L0-16 20-10M0 18L-16 42M0 18L16 42"/></g></defs>
-          <g fill="none" stroke="#16877d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <use href="#pose" x="40" y="58"/><path d="M20 48L12 27M60 48L72 34"/>
-            <use href="#pose" x="113" y="58"/><path d="M93 48L77 38M133 48L144 22"/>
-            <use href="#pose" x="186" y="58"/><path d="M166 48L156 23M206 48L217 37"/>
-            <g opacity=".2"><use href="#pose" x="259" y="58"/><path d="M239 48L229 28M279 48L289 24"/></g>
-          </g>
-          <path d="M224 9V111" stroke="#bdcbc9" stroke-dasharray="4 5"/>
-          <text x="30" y="122" fill="#56716c" font-size="11" font-family="sans-serif">Visible now</text><text x="242" y="122" fill="#7a8584" font-size="11" font-family="sans-serif">Future</text>
-        </svg>
-        <span class="diagram-note">Schematic illustration</span>
-      </div>
-      <span class="connector" aria-hidden="true">→</span>
-      <div class="translator"><span class="small-label">FROZEN TRANSLATOR</span><strong>Pose encoder<br>+ mT5 decoder</strong><span class="state">Prefix state h<sub>i</sub> · 768 dimensions</span></div>
-      <span class="connector" aria-hidden="true">→</span>
-      <div class="policy"><span class="small-label">TRAINABLE POLICY</span><strong>98,561<span>parameters</span></strong><span class="state">LayerNorm · MLP · Sigmoid</span></div>
-      <div class="decisions"><div><span class="decision read">READ</span><p>q &gt; α<br><span>Observe 10 more frames</span></p></div><div><span class="decision write">WRITE</span><p>q ≤ α<br><span>Commit the next token</span></p></div></div>
+    <h1 id="title">Is the Context Enough?<br><span>Learning When to Emit in Simultaneous Sign Language Translation</span></h1>
+    <p class="authors">Anonymous Authors</p>
+    <div class="actions">
+      <a class="button primary" href="#demos">Watch demos</a>
+      <a class="button" href="https://anonymous.4open.science/r/simul-C07E/code/" target="_blank" rel="noopener noreferrer">Code</a>
+      <a class="button" href="#paper-results">Results</a>
     </div>
-    <p class="teaser-caption">Full-video context teaches the policy during training. At inference, decisions use only the observed prefix and committed text.</p>
   </section>
-
-  <section id="overview" class="overview wrap section-space">
-    <div class="section-intro"><p class="eyebrow">THE IDEA</p><h2>Wait for evidence.<br><em>Not a fixed schedule.</em></h2></div>
-    <div class="prose"><p>Streaming sign language translation must balance two competing needs: seeing enough of a sign to translate it, and producing text before the video ends.</p><p>We train a lightweight read/write policy on a frozen, prefix-adapted Uni-Sign translator. The supervision is the <strong>signed reduction in multiclass Brier risk</strong> between a prefix-conditioned prediction and a full-video prediction, evaluated on the same reference token.</p><p>The policy maps the current decoder state to a read score. A tunable threshold controls whether the system reads more video or commits a greedy token, without revising previously emitted text.</p></div>
-  </section>
-
 
   <figure class="paper-figure motivation-figure wrap">
-    <a href="assets/paper/offline-vs-streaming.png" target="_blank" rel="noopener"><img src="assets/paper/offline-vs-streaming.png" width="884" height="648" loading="lazy" alt="Manuscript diagram comparing offline translation of a complete sign video with streaming translation that decides whether the context is enough to emit the next word."></a>
-    <figcaption><strong>Is the observed context enough?</strong> Offline translation sees the complete video. A simultaneous translator decides between observing more frames and emitting the next token. Reproduced from the supplied anonymous manuscript.</figcaption>
+    <a href="assets/paper/offline-vs-streaming.png" target="_blank" rel="noopener"><img src="assets/paper/offline-vs-streaming.png" width="884" height="648" alt="Offline translation observes the complete sign video. Streaming translation decides whether to observe more frames or emit the next token."></a>
+    <figcaption>At each step, a simultaneous translator decides whether the observed sign video contains enough evidence to emit the next token.</figcaption>
   </figure>
 
+  <section id="overview" class="overview wrap section-space">
+    <h2>Abstract</h2>
+    <div class="prose">
+      <p>Simultaneous sign language translation must decide when to emit text from a partial video. The cost of waiting depends on what the next frames reveal. We use signed Brier gain, the change in next-token prediction risk between partial and complete context, to learn when more visual evidence is likely to help.</p>
+      <p>Our framework trains an offline translator, adapts it to partial video through prefix supervision, and freezes it while training a lightweight READ/WRITE policy. At inference, the policy reads the observed video prefix and previously emitted text, then either waits for the next chunk or commits a token. The paper compares translation quality and latency on CSL-Daily, PHOENIX2014T, and How2Sign.</p>
+    </div>
+  </section>
+
   <section id="method" class="method section-space">
-    <div class="wrap"><p class="eyebrow">HOW IT WORKS</p><h2>Learn from the future.<br><em>Decide from the present.</em></h2>
+    <div class="wrap"><h2>Method</h2>
 
       <figure class="paper-figure framework-figure">
         <a href="assets/paper/three-stage-framework.png" target="_blank" rel="noopener"><img src="assets/paper/three-stage-framework.png" width="1828" height="748" loading="lazy" alt="Three-stage manuscript framework: offline full-video translation training, direct and stable prefix adaptation, then Brier-gain policy learning with the translator frozen."></a>
@@ -84,6 +59,121 @@
     </div>
   </section>
 
+
+  <section id="demos" class="demos wrap" aria-labelledby="demo-heading">
+    <h2 id="demo-heading" class="demo-heading">Streaming translation demos</h2>
+    <p class="demo-intro">Play a PHOENIX2014T signing clip and watch the German translation appear beside it. The Brier policy emits text as the video progresses. Full-video decoding displays its result at the end.</p>
+    <div class="demo-grid">
+      <article class="demo-card">
+        <h3>Tomorrow’s forecast</h3>
+        <div class="demo-playback">
+          <video src="assets/demos/case-1.mp4" poster="assets/demos/case-1.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Tomorrow’s forecast: source signing video"></video>
+          <div class="demo-output">
+            <div>
+              <h4>Brier policy</h4>
+              <p class="demo-stream"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="de" hidden></span></p>
+            </div>
+            <div>
+              <h4>Full-video decoding</h4>
+              <p class="demo-full"><span class="demo-waiting">Waiting for the video to end…</span><span class="demo-text" lang="de" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <dl class="demo-timings">
+          <div><dt>Brier first text</dt><dd>0.40 s</dd></div>
+          <div><dt>Full-video first text</dt><dd>4.24 s</dd></div>
+        </dl>
+        <details class="demo-transcript">
+          <summary>Transcript and timing</summary>
+          <p><strong>Brier emissions</strong></p>
+          <ol>
+            <li data-emit-at="0.40"><time datetime="PT0.40S">0.40 s</time> · <span lang="de">und</span></li>
+            <li data-emit-at="0.80"><time datetime="PT0.80S">0.80 s</time> · <span lang="de">und nun</span></li>
+            <li data-emit-at="1.60"><time datetime="PT1.60S">1.60 s</time> · <span lang="de">und nun die wettervorhersage</span></li>
+            <li data-emit-at="2.00"><time datetime="PT2.00S">2.00 s</time> · <span lang="de">und nun die wettervorhersage für</span></li>
+            <li data-emit-at="2.40"><time datetime="PT2.40S">2.40 s</time> · <span lang="de">und nun die wettervorhersage für morgen</span></li>
+            <li data-emit-at="3.20"><time datetime="PT3.20S">3.20 s</time> · <span lang="de">und nun die wettervorhersage für morgen freitag</span></li>
+            <li data-emit-at="4.00"><time datetime="PT4.00S">4.00 s</time> · <span lang="de">und nun die wettervorhersage für morgen freitag den fünfzehnten oktober</span></li>
+          </ol>
+          <p><strong>Full-video output.</strong> <span class="demo-full-transcript" lang="de">und nun die wettervorhersage für morgen freitag den fünfzehnten oktober</span></p>
+          <p><strong>Reference.</strong> <span lang="de">und nun die wettervorhersage für morgen freitag den fünfzehnten oktober</span></p>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>Sunday showers</h3>
+        <div class="demo-playback">
+          <video src="assets/demos/case-2.mp4" poster="assets/demos/case-2.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Sunday showers: source signing video"></video>
+          <div class="demo-output">
+            <div>
+              <h4>Brier policy</h4>
+              <p class="demo-stream"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="de" hidden></span></p>
+            </div>
+            <div>
+              <h4>Full-video decoding</h4>
+              <p class="demo-full"><span class="demo-waiting">Waiting for the video to end…</span><span class="demo-text" lang="de" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <dl class="demo-timings">
+          <div><dt>Brier first text</dt><dd>0.40 s</dd></div>
+          <div><dt>Full-video first text</dt><dd>5.16 s</dd></div>
+        </dl>
+        <details class="demo-transcript">
+          <summary>Transcript and timing</summary>
+          <p><strong>Brier emissions</strong></p>
+          <ol>
+            <li data-emit-at="0.40"><time datetime="PT0.40S">0.40 s</time> · <span lang="de">am</span></li>
+            <li data-emit-at="0.80"><time datetime="PT0.80S">0.80 s</time> · <span lang="de">am sonntag</span></li>
+            <li data-emit-at="1.60"><time datetime="PT1.60S">1.60 s</time> · <span lang="de">am sonntag im</span></li>
+            <li data-emit-at="2.00"><time datetime="PT2.00S">2.00 s</time> · <span lang="de">am sonntag im norden und</span></li>
+            <li data-emit-at="2.40"><time datetime="PT2.40S">2.40 s</time> · <span lang="de">am sonntag im norden und nordwesten</span></li>
+            <li data-emit-at="2.80"><time datetime="PT2.80S">2.80 s</time> · <span lang="de">am sonntag im norden und nordwesten viel sonne</span></li>
+            <li data-emit-at="4.00"><time datetime="PT4.00S">4.00 s</time> · <span lang="de">am sonntag im norden und nordwesten viel sonne mal wolken</span></li>
+            <li data-emit-at="4.80"><time datetime="PT4.80S">4.80 s</time> · <span lang="de">am sonntag im norden und nordwesten viel sonne mal wolken und einzelne schauer</span></li>
+          </ol>
+          <p><strong>Full-video output.</strong> <span class="demo-full-transcript" lang="de">am sonntag im norden mal sonne mal wolken und einzelne schauer oder gewitter</span></p>
+          <p><strong>Reference.</strong> <span lang="de">am sonntag im nordwesten eine mischung aus sonne und wolken mit einigen zum teil gewittrigen schauern</span></p>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>Wintry weather</h3>
+        <div class="demo-playback">
+          <video src="assets/demos/case-3.mp4" poster="assets/demos/case-3.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Wintry weather: source signing video"></video>
+          <div class="demo-output">
+            <div>
+              <h4>Brier policy</h4>
+              <p class="demo-stream"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="de" hidden></span></p>
+            </div>
+            <div>
+              <h4>Full-video decoding</h4>
+              <p class="demo-full"><span class="demo-waiting">Waiting for the video to end…</span><span class="demo-text" lang="de" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <dl class="demo-timings">
+          <div><dt>Brier first text</dt><dd>0.40 s</dd></div>
+          <div><dt>Full-video first text</dt><dd>4.04 s</dd></div>
+        </dl>
+        <details class="demo-transcript">
+          <summary>Transcript and timing</summary>
+          <p><strong>Brier emissions</strong></p>
+          <ol>
+            <li data-emit-at="0.40"><time datetime="PT0.40S">0.40 s</time> · <span lang="de">und</span></li>
+            <li data-emit-at="1.20"><time datetime="PT1.20S">1.20 s</time> · <span lang="de">und das wird</span></li>
+            <li data-emit-at="1.60"><time datetime="PT1.60S">1.60 s</time> · <span lang="de">und das wird auch in den nächsten tagen</span></li>
+            <li data-emit-at="2.40"><time datetime="PT2.40S">2.40 s</time> · <span lang="de">und das wird auch in den nächsten tagen auch</span></li>
+            <li data-emit-at="2.80"><time datetime="PT2.80S">2.80 s</time> · <span lang="de">und das wird auch in den nächsten tagen auch noch kühl</span></li>
+            <li data-emit-at="3.20"><time datetime="PT3.20S">3.20 s</time> · <span lang="de">und das wird auch in den nächsten tagen auch noch kühl und es wird</span></li>
+            <li data-emit-at="3.60"><time datetime="PT3.60S">3.60 s</time> · <span lang="de">und das wird auch in den nächsten tagen auch noch kühl und es wird auch wieder etwas schnee</span></li>
+          </ol>
+          <p><strong>Full-video output.</strong> <span class="demo-full-transcript" lang="de">und es bleibt auch noch kühl und sehr kalt und auch in den nächsten tagen</span></p>
+          <p><strong>Reference.</strong> <span lang="de">in den nächsten tagen geht es auf jeden fall winterlich weiter immer wieder mal mit etwas schnee</span></p>
+        </details>
+      </article>
+    </div>
+    <p class="demo-credit">Qualitative policy transfer from CSL-Daily to a prefix-adapted PHOENIX2014T translator. Brier V2 MLP (epoch 4), α = 0.045, 10-frame reads and greedy decoding. The timings follow the source video at 25 FPS. Outputs can differ from the reference.</p>
+    <p class="demo-credit">Source footage: <a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> (Camgöz et al., CVPR 2018). Released frames encoded as MP4. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+  </section>
 
   <section id="paper-results" class="wrap section-space manuscript-results">
     <div class="results-heading"><div><p class="eyebrow">FROM THE MANUSCRIPT</p><h2>Figures and comparison<br><em>across three datasets.</em></h2></div><p>CSL-Daily · PHOENIX2014T · How2Sign<br>Values transcribed from the supplied draft<br>AL in milliseconds · BLEU · ROUGE-L</p></div>

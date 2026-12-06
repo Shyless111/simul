@@ -63,3 +63,9 @@ python -m http.server 8080 --bind 127.0.0.1
 首页标题已采用所提供的匿名论文标题。`assets/paper/` 收录论文中的动机图、三阶段方法图、表1原图与逐项转录CSV，以及明确标为草稿的其他图。所有图片只保留像素，不包含PDF作者元数据或本地路径。
 
 表1保留原稿的缺项和重复数值。图3的语言对标签与SLT数据集不一致，因此放在草稿折叠区；图5–7使用同一嵌入图，仅展示一次；图4只有图注，未生成示意结果。原有96条阈值扫描数据作为独立实现记录保留，与论文表格分开说明。未上传整份PDF，也未修改论文原文件。
+
+## 视频案例
+
+首页的三个 MP4 来自 PHOENIX2014T 发布的测试集图像帧，按原始 25 FPS 编码。视频旁的文本框按实际推理时间显示增量译文。Brier V2 MLP 使用 CSL-Daily 训练的权重，迁移到 PHOENIX2014T 的前缀适配翻译器，采用 α=0.045 和每步 10 帧。对照使用同一翻译器，读完整段视频之后才显示文本。案例展示出字时刻，也保留原模型输出中的翻译误差。
+
+视频源与署名见 [RWTH-PHOENIX-Weather 2014 T](https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/)，Camgöz 等，CVPR 2018。发布帧重新编码，视频使用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。
