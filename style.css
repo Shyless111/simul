@@ -56,14 +56,24 @@ h3 { font-size: 1.25rem; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 1rem;
+  text-decoration: none;
+}
+.teaser-title {
+  display: block;
+  margin-bottom: .5rem;
+  color: #4963ed;
+  font-size: clamp(.9375rem, 1.5vw, 1.125rem);
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
 }
 .teaser-panels img {
-  /* Position the two panels on either side of the divider in the paper figure. */
-  aspect-ratio: 884 / 310;
+  /* Show the diagram below each baked-in title. The link opens the original. */
+  aspect-ratio: 884 / 264;
   object-fit: cover;
-  object-position: top;
+  object-position: center 11.46%;
 }
-.teaser-panels img + img { aspect-ratio: 884 / 324; object-position: bottom; }
+.teaser-panel + .teaser-panel img { aspect-ratio: 884 / 290; object-position: bottom; }
 .motivation-figure figcaption {
   max-width: 48rem;
   margin-inline: auto;
