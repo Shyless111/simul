@@ -119,7 +119,7 @@ h3 { font-size: 1.25rem; }
 }
 .demo-playback {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr);
+  grid-template-columns: 11rem minmax(0, 1fr);
   align-items: start;
   gap: .75rem;
 }
@@ -140,14 +140,20 @@ h3 { font-size: 1.25rem; }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 7 / 10;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
   border-radius: 6px;
   background: #f0f0f0;
 }
 .demo-output { display: grid; gap: .75rem; }
 .demo-reference { padding-inline: .6rem; }
-.demo-live { min-height: 6.5rem; border-color: #56a879; background: #f3faf5; }
+.demo-live {
+  max-width: 16rem;
+  min-height: 4.5rem;
+  padding-block: .45rem;
+  border-color: #56a879;
+  background: #f3faf5;
+}
 .demo-live h4 { color: #16663a; }
 .demo-output p { font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
 .demo-transcript { border-top: 1px solid var(--line); padding-top: .55rem; font-size: .875rem; }
