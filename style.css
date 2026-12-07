@@ -2,6 +2,7 @@
   --ink: #363636;
   --muted: #4a4a4a;
   --teal: #087f75;
+  --blue: #4963ed;
   --line: #dedede;
   --soft: #f5f5f5;
   --orange: #ac581e;
@@ -61,7 +62,7 @@ h3 { font-size: 1.25rem; }
 .teaser-title {
   display: block;
   margin-bottom: .5rem;
-  color: #4963ed;
+  color: var(--blue);
   font-size: clamp(.9375rem, 1.5vw, 1.125rem);
   font-weight: 700;
   text-align: center;
@@ -165,6 +166,7 @@ h3 { font-size: 1.25rem; }
   background: #f3faf5;
 }
 .demo-live h4 { color: #16663a; }
+.demo-text { color: var(--blue); }
 .demo-output p { font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
 .demo-transcript { border-top: 1px solid var(--line); padding-top: .55rem; font-size: .875rem; }
 .demo-transcript summary { cursor: pointer; }
