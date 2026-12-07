@@ -66,6 +66,6 @@ python -m http.server 8080 --bind 127.0.0.1
 
 ## 视频案例
 
-首页的三个 MP4 来自 PHOENIX2014T 发布的测试集图像帧，按原始 25 FPS 编码。视频旁显示数据集参考译文，下面的文本框按推理记录的出字时刻显示增量译文。Brier V2 MLP 使用 CSL-Daily 训练的权重，迁移到 PHOENIX2014T 的前缀适配翻译器，采用 α=0.045 和每步 10 帧。展开 Emission timing 可以查看每次出字的时间，增量译文保留原模型的输出。
+首页的八个 MP4 来自 PHOENIX2014T 发布的测试集图像帧，按原始 25 FPS 编码。视频旁显示数据集参考译文，下面的文本框按推理记录的出字时刻显示增量译文。Brier V2 MLP 使用 CSL-Daily 训练的权重，迁移到 PHOENIX2014T 的前缀适配翻译器，采用 α=0.045 和每步 10 帧。展开 Emission timing 可以查看每次出字的时间，增量译文保留原模型的输出。
 
 视频源与署名见 [RWTH-PHOENIX-Weather 2014 T](https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/)，Camgöz 等，CVPR 2018。发布帧重新编码，视频使用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。

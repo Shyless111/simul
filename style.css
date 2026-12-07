@@ -95,7 +95,7 @@ h3 { font-size: 1.25rem; }
 .table-footnote { margin: 1rem 0; font-size: .875rem; }
 
 .demos {
-  max-width: 65rem;
+  max-width: 68rem;
   padding-inline: 1.5rem;
   border-radius: 12px;
   background: var(--soft);
