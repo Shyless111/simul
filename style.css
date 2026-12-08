@@ -12,7 +12,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: #fff;
+  background: #f9f8f4;
   color: var(--muted);
   font: 1rem/1.5 "Noto Sans", Arial, sans-serif;
 }
