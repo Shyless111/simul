@@ -2,8 +2,9 @@
 
 for (const card of document.querySelectorAll(".demo-card")) {
   const video = card.querySelector("video");
-  const target = card.querySelector(".demo-stream .demo-text");
-  const waiting = card.querySelector(".demo-stream .demo-waiting");
+  const stream = card.querySelector(".demo-stream");
+  const target = stream.querySelector(".demo-text");
+  const waiting = stream.querySelector(".demo-waiting");
   const emissions = Array.from(card.querySelectorAll("[data-emit-at]"), (entry) => ({
     time: Number(entry.dataset.emitAt),
     text: entry.querySelector("[lang=de]").textContent,
@@ -16,6 +17,7 @@ for (const card of document.querySelectorAll(".demo-card")) {
     target.textContent = text;
     target.hidden = !text;
     waiting.hidden = Boolean(text);
+    stream.scrollTop = stream.scrollHeight;
   }
 
   for (const event of ["seeking", "seeked", "timeupdate", "ended"]) {

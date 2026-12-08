@@ -203,6 +203,33 @@ h3 { font-size: 1.25rem; }
 
 @media (min-width: 769px) {
   .overview { width: min(47.7rem, calc(80% - 2.7rem)); }
+  .demo-output {
+    align-self: stretch;
+    contain: size;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: .5rem;
+  }
+  .demo-reference, .demo-live {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .demo-output h4 { margin-bottom: .25rem; }
+  .demo-output p { overflow-y: auto; scrollbar-width: thin; font-size: .875rem; line-height: 1.35; }
+  .demo-reference p { max-height: 2lh; }
+  .demo-stream { max-height: 3lh; }
+  .demo-live { padding-block: .375rem; }
+  .demo-mask { flex-wrap: nowrap; gap: .375rem; }
+  .demo-mask-label { flex-shrink: 0; font-size: .75rem; }
+  .demo-mask-values {
+    grid-template-columns: minmax(1.5rem, 1fr) repeat(7, minmax(0, 1fr));
+    gap: 0;
+    width: 12rem;
+    min-width: 0;
+    padding: .0625rem .125rem;
+  }
+  .demo-mask-values span { min-height: 1.5rem; font-size: .75rem; }
 }
 @media (max-width: 900px) {
   .demo-grid { grid-template-columns: 1fr; }
