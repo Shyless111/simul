@@ -82,6 +82,7 @@ h3 { font-size: 1.25rem; }
   line-height: 1.25;
   text-align: center;
 }
+.overview .prose { text-align: justify; }
 .method .wrap { max-width: 65rem; }
 .method h2 { margin-bottom: .75rem; }
 .framework-figure { margin-inline: 0; }
@@ -168,33 +169,6 @@ h3 { font-size: 1.25rem; }
 .demo-live h4 { color: #16663a; }
 .demo-text { color: var(--blue); }
 .demo-output p { font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
-.demo-mask { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; }
-.demo-mask-label { color: var(--ink); font-size: .875rem; font-weight: 600; }
-.demo-mask-values {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: .125rem;
-  width: min(100%, 14.5rem);
-  padding: .1875rem;
-  border: 1px solid #dfe7e3;
-  border-radius: .625rem;
-  background: #f4f7f5;
-}
-.demo-mask-values label { position: relative; }
-.demo-mask-values input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
-.demo-mask-values span {
-  display: grid;
-  min-height: 1.75rem;
-  place-items: center;
-  border-radius: .375rem;
-  color: var(--ink);
-  font-size: .8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.demo-mask-values input:disabled + span { color: #67756d; }
-.demo-mask-values input:checked + span { background: var(--teal); color: #fff; }
-.demo-mask-values input:focus-visible + span { outline: 2px solid #245db0; outline-offset: 2px; }
 .demo-transcript { border-top: 1px solid var(--line); padding-top: .55rem; font-size: .875rem; }
 .demo-transcript summary { cursor: pointer; }
 .demo-transcript ol { margin: .5rem 0 0; padding-left: 1.4rem; }
@@ -207,7 +181,7 @@ h3 { font-size: 1.25rem; }
     align-self: stretch;
     contain: size;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     gap: .5rem;
   }
   .demo-reference, .demo-live {
@@ -220,16 +194,6 @@ h3 { font-size: 1.25rem; }
   .demo-reference p { max-height: 2lh; }
   .demo-stream { max-height: 3lh; }
   .demo-live { padding-block: .375rem; }
-  .demo-mask { flex-wrap: nowrap; gap: .375rem; }
-  .demo-mask-label { flex-shrink: 0; font-size: .75rem; }
-  .demo-mask-values {
-    grid-template-columns: minmax(1.5rem, 1fr) repeat(7, minmax(0, 1fr));
-    gap: 0;
-    width: 12rem;
-    min-width: 0;
-    padding: .0625rem .125rem;
-  }
-  .demo-mask-values span { min-height: 1.5rem; font-size: .75rem; }
 }
 @media (max-width: 900px) {
   .demo-grid { grid-template-columns: 1fr; }
