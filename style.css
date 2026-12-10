@@ -107,7 +107,7 @@ h3 { font-size: 1.25rem; }
 .table-footnote { margin: 1rem 0; font-size: .875rem; }
 
 .demos {
-  max-width: 68rem;
+  max-width: 74rem;
   padding-inline: 1.5rem;
   border-radius: 12px;
   background: var(--soft);
@@ -131,7 +131,7 @@ h3 { font-size: 1.25rem; }
 }
 .demo-playback {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
+  grid-template-columns: 13rem minmax(0, 1fr);
   align-items: start;
   gap: .75rem;
 }
