@@ -68,7 +68,7 @@
             <h4>Source video</h4>
             <video src="assets/demos/case-1.mp4" poster="assets/demos/case-1.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Tomorrow’s forecast: source signing video"></video>
           </div>
-          <div class="demo-output demo-output-annotated">
+          <div class="demo-output">
             <div class="demo-reference">
               <h4>Reference</h4>
               <p lang="de" tabindex="0">und nun die wettervorhersage für morgen freitag den fünfzehnten oktober</p>
@@ -77,15 +77,6 @@
               <h4>Streaming output</h4>
               <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="de" hidden></span></p>
             </div>
-            <aside class="demo-decisions" aria-labelledby="forecast-decisions-heading">
-              <h4 id="forecast-decisions-heading">READ / WRITE decisions</h4>
-              <ul role="list">
-                <li><button type="button" data-seek-to="0.80" aria-label="Jump to the WRITE decision at 0.80 seconds">0.80 s</button> <strong>WRITE</strong> <span lang="de">nun</span></li>
-                <li><button type="button" data-seek-to="1.20" aria-label="Jump to the READ decision at 1.20 seconds">1.20 s</button> <strong>READ</strong> Wait for the next frames</li>
-                <li><button type="button" data-seek-to="1.60" aria-label="Jump to the WRITE decision at 1.60 seconds">1.60 s</button> <strong>WRITE</strong> <span lang="de">die wettervorhersage</span></li>
-              </ul>
-              <p class="demo-decision-reason">At 1.20 s, the policy holds the subtitle while reading the next chunk. At 1.60 s, the predicted Brier gain from waiting is low enough to write.</p>
-            </aside>
           </div>
         </div>
         <details class="demo-transcript">

@@ -20,13 +20,6 @@ for (const card of document.querySelectorAll(".demo-card")) {
     stream.scrollTop = stream.scrollHeight;
   }
 
-  for (const button of card.querySelectorAll("[data-seek-to]")) {
-    button.addEventListener("click", () => {
-      video.currentTime = Number(button.dataset.seekTo);
-      update();
-    });
-  }
-
   for (const event of ["seeking", "seeked", "timeupdate", "ended"]) {
     video.addEventListener(event, update);
   }
