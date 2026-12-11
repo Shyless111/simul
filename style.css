@@ -112,6 +112,7 @@ h3 { font-size: 1.25rem; }
   border-radius: 12px;
   background: var(--soft);
 }
+.demos + .demos { margin-top: 1.25rem; }
 .demo-heading { margin-bottom: .25rem; }
 .demo-intro {
   max-width: 48rem;

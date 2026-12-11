@@ -7,7 +7,7 @@ for (const card of document.querySelectorAll(".demo-card")) {
   const waiting = stream.querySelector(".demo-waiting");
   const emissions = Array.from(card.querySelectorAll("[data-emit-at]"), (entry) => ({
     time: Number(entry.dataset.emitAt),
-    text: entry.querySelector("[lang=de]").textContent,
+    text: entry.querySelector("span[lang]").textContent,
   }));
 
   function update() {

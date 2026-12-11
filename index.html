@@ -59,7 +59,7 @@
 
   <section id="demos" class="demos wrap section-space" aria-labelledby="demo-heading">
     <h2 id="demo-heading" class="demo-heading">Streaming translation demos</h2>
-    <p class="demo-intro">Play a clip to see the German translation appear as the signer moves.</p>
+    <p class="demo-intro">Play a clip to see the German translation appear as the signer moves. <a href="#how2sign-demos">View the How2Sign demos</a>.</p>
     <div class="demo-grid">
       <article class="demo-card">
         <h3>Tomorrow’s forecast</h3>
@@ -310,6 +310,242 @@
     </div>
     <p class="demo-credit">Qualitative policy transfer from CSL-Daily to a prefix-adapted PHOENIX2014T translator. Brier V2 MLP (epoch 4), α = 0.045, 10-frame reads and greedy decoding. The timings follow the source video at 25 FPS. Outputs can differ from the reference.</p>
     <p class="demo-credit">Source footage: <a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> (Camgöz et al., CVPR 2018). Released frames encoded as MP4. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+  </section>
+
+  <section id="how2sign-demos" class="demos wrap section-space" aria-labelledby="how2sign-demo-heading">
+    <h2 id="how2sign-demo-heading" class="demo-heading">How2Sign streaming demos</h2>
+    <p class="demo-intro">Selected test clips with incremental English translations from American Sign Language.</p>
+    <div class="demo-grid">
+      <article class="demo-card">
+        <h3>Checking the liquid</h3>
+        <div class="demo-playback">
+          <div class="demo-video">
+            <h4>Source video</h4>
+            <video src="assets/demos/how2sign/case-1.mp4" poster="assets/demos/how2sign/case-1.jpg" width="592" height="574" controls playsinline preload="none" aria-label="Checking the liquid: source signing video"></video>
+          </div>
+          <div class="demo-output">
+            <div class="demo-reference">
+              <h4>Reference</h4>
+              <p lang="en" tabindex="0">You want to make sure that the liquid is clear and color free.</p>
+            </div>
+            <div class="demo-live">
+              <h4>Streaming output</h4>
+              <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="en" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <details class="demo-transcript">
+          <summary>Emission timing</summary>
+          <ol>
+            <li data-emit-at="1.250"><time datetime="PT1.250S">1.250 s</time> · <span lang="en">You want to</span></li>
+            <li data-emit-at="1.875"><time datetime="PT1.875S">1.875 s</time> · <span lang="en">You want to make sure that</span></li>
+            <li data-emit-at="2.500"><time datetime="PT2.500S">2.500 s</time> · <span lang="en">You want to make sure that the liquid is</span></li>
+            <li data-emit-at="3.125"><time datetime="PT3.125S">3.125 s</time> · <span lang="en">You want to make sure that the liquid is clear</span></li>
+            <li data-emit-at="3.750"><time datetime="PT3.750S">3.750 s</time> · <span lang="en">You want to make sure that the liquid is clear and</span></li>
+            <li data-emit-at="4.375"><time datetime="PT4.375S">4.375 s</time> · <span lang="en">You want to make sure that the liquid is clear and color free</span></li>
+            <li data-emit-at="4.458"><time datetime="PT4.458S">4.458 s</time> · <span lang="en">You want to make sure that the liquid is clear and color free.</span></li>
+          </ol>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>Dental practice</h3>
+        <div class="demo-playback">
+          <div class="demo-video">
+            <h4>Source video</h4>
+            <video src="assets/demos/how2sign/case-2.mp4" poster="assets/demos/how2sign/case-2.jpg" width="494" height="568" controls playsinline preload="none" aria-label="Dental practice: source signing video"></video>
+          </div>
+          <div class="demo-output">
+            <div class="demo-reference">
+              <h4>Reference</h4>
+              <p lang="en" tabindex="0">I practice with the Barton Oaks Dental Group.</p>
+            </div>
+            <div class="demo-live">
+              <h4>Streaming output</h4>
+              <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="en" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <details class="demo-transcript">
+          <summary>Emission timing</summary>
+          <ol>
+            <li data-emit-at="1.250"><time datetime="PT1.250S">1.250 s</time> · <span lang="en">I practice with</span></li>
+            <li data-emit-at="1.875"><time datetime="PT1.875S">1.875 s</time> · <span lang="en">I practice with the</span></li>
+            <li data-emit-at="2.500"><time datetime="PT2.500S">2.500 s</time> · <span lang="en">I practice with the Barton</span></li>
+            <li data-emit-at="3.125"><time datetime="PT3.125S">3.125 s</time> · <span lang="en">I practice with the Barton Oaks Dental</span></li>
+            <li data-emit-at="3.458"><time datetime="PT3.458S">3.458 s</time> · <span lang="en">I practice with the Barton Oaks Dental Group.</span></li>
+          </ol>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>Working with the skin</h3>
+        <div class="demo-playback">
+          <div class="demo-video">
+            <h4>Source video</h4>
+            <video src="assets/demos/how2sign/case-3.mp4" poster="assets/demos/how2sign/case-3.jpg" width="472" height="564" controls playsinline preload="none" aria-label="Working with the skin: source signing video"></video>
+          </div>
+          <div class="demo-output">
+            <div class="demo-reference">
+              <h4>Reference</h4>
+              <p lang="en" tabindex="0">Because we want to go, with the skin.</p>
+            </div>
+            <div class="demo-live">
+              <h4>Streaming output</h4>
+              <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="en" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <details class="demo-transcript">
+          <summary>Emission timing</summary>
+          <ol>
+            <li data-emit-at="0.625"><time datetime="PT0.625S">0.625 s</time> · <span lang="en">Because</span></li>
+            <li data-emit-at="1.250"><time datetime="PT1.250S">1.250 s</time> · <span lang="en">Because we want to</span></li>
+            <li data-emit-at="1.875"><time datetime="PT1.875S">1.875 s</time> · <span lang="en">Because we want to go</span></li>
+            <li data-emit-at="2.500"><time datetime="PT2.500S">2.500 s</time> · <span lang="en">Because we want to go with</span></li>
+            <li data-emit-at="2.916"><time datetime="PT2.916S">2.916 s</time> · <span lang="en">Because we want to go with the skin.</span></li>
+          </ol>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>Watch my fingers</h3>
+        <div class="demo-playback">
+          <div class="demo-video">
+            <h4>Source video</h4>
+            <video src="assets/demos/how2sign/case-4.mp4" poster="assets/demos/how2sign/case-4.jpg" width="474" height="562" controls playsinline preload="none" aria-label="Watch my fingers: source signing video"></video>
+          </div>
+          <div class="demo-output">
+            <div class="demo-reference">
+              <h4>Reference</h4>
+              <p lang="en" tabindex="0">Watch my fingers as I do this.</p>
+            </div>
+            <div class="demo-live">
+              <h4>Streaming output</h4>
+              <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="en" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <details class="demo-transcript">
+          <summary>Emission timing</summary>
+          <ol>
+            <li data-emit-at="0.625"><time datetime="PT0.625S">0.625 s</time> · <span lang="en">Watch my</span></li>
+            <li data-emit-at="1.250"><time datetime="PT1.250S">1.250 s</time> · <span lang="en">Watch my fingers</span></li>
+            <li data-emit-at="2.500"><time datetime="PT2.500S">2.500 s</time> · <span lang="en">Watch my fingers as I</span></li>
+            <li data-emit-at="2.625"><time datetime="PT2.625S">2.625 s</time> · <span lang="en">Watch my fingers as I do this.</span></li>
+          </ol>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>Daily care</h3>
+        <div class="demo-playback">
+          <div class="demo-video">
+            <h4>Source video</h4>
+            <video src="assets/demos/how2sign/case-5.mp4" poster="assets/demos/how2sign/case-5.jpg" width="476" height="564" controls playsinline preload="none" aria-label="Daily care: source signing video"></video>
+          </div>
+          <div class="demo-output">
+            <div class="demo-reference">
+              <h4>Reference</h4>
+              <p lang="en" tabindex="0">And take care of them every day.</p>
+            </div>
+            <div class="demo-live">
+              <h4>Streaming output</h4>
+              <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="en" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <details class="demo-transcript">
+          <summary>Emission timing</summary>
+          <ol>
+            <li data-emit-at="0.625"><time datetime="PT0.625S">0.625 s</time> · <span lang="en">And</span></li>
+            <li data-emit-at="1.250"><time datetime="PT1.250S">1.250 s</time> · <span lang="en">And take</span></li>
+            <li data-emit-at="1.875"><time datetime="PT1.875S">1.875 s</time> · <span lang="en">And take care of them every</span></li>
+            <li data-emit-at="2.166"><time datetime="PT2.166S">2.166 s</time> · <span lang="en">And take care of them every day.</span></li>
+          </ol>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>Introducing yourself</h3>
+        <div class="demo-playback">
+          <div class="demo-video">
+            <h4>Source video</h4>
+            <video src="assets/demos/how2sign/case-6.mp4" poster="assets/demos/how2sign/case-6.jpg" width="468" height="572" controls playsinline preload="none" aria-label="Introducing yourself: source signing video"></video>
+          </div>
+          <div class="demo-output">
+            <div class="demo-reference">
+              <h4>Reference</h4>
+              <p lang="en" tabindex="0">Hi, my name is Elliot Kwong.</p>
+            </div>
+            <div class="demo-live">
+              <h4>Streaming output</h4>
+              <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="en" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <details class="demo-transcript">
+          <summary>Emission timing</summary>
+          <ol>
+            <li data-emit-at="1.250"><time datetime="PT1.250S">1.250 s</time> · <span lang="en">Hi</span></li>
+            <li data-emit-at="1.875"><time datetime="PT1.875S">1.875 s</time> · <span lang="en">Hi, my name is</span></li>
+            <li data-emit-at="2.500"><time datetime="PT2.500S">2.500 s</time> · <span lang="en">Hi, my name is Elliot</span></li>
+            <li data-emit-at="2.875"><time datetime="PT2.875S">2.875 s</time> · <span lang="en">Hi, my name is Elliot Kwong.</span></li>
+          </ol>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>All the way up and down</h3>
+        <div class="demo-playback">
+          <div class="demo-video">
+            <h4>Source video</h4>
+            <video src="assets/demos/how2sign/case-7.mp4" poster="assets/demos/how2sign/case-7.jpg" width="456" height="558" controls playsinline preload="none" aria-label="All the way up and down: source signing video"></video>
+          </div>
+          <div class="demo-output">
+            <div class="demo-reference">
+              <h4>Reference</h4>
+              <p lang="en" tabindex="0">All the way up and down.</p>
+            </div>
+            <div class="demo-live">
+              <h4>Streaming output</h4>
+              <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="en" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <details class="demo-transcript">
+          <summary>Emission timing</summary>
+          <ol>
+            <li data-emit-at="0.625"><time datetime="PT0.625S">0.625 s</time> · <span lang="en">All</span></li>
+            <li data-emit-at="1.250"><time datetime="PT1.250S">1.250 s</time> · <span lang="en">All the way</span></li>
+            <li data-emit-at="1.833"><time datetime="PT1.833S">1.833 s</time> · <span lang="en">All the way up and down.</span></li>
+          </ol>
+        </details>
+      </article>
+      <article class="demo-card">
+        <h3>Gold or white</h3>
+        <div class="demo-playback">
+          <div class="demo-video">
+            <h4>Source video</h4>
+            <video src="assets/demos/how2sign/case-8.mp4" poster="assets/demos/how2sign/case-8.jpg" width="486" height="562" controls playsinline preload="none" aria-label="Gold or white: source signing video"></video>
+          </div>
+          <div class="demo-output">
+            <div class="demo-reference">
+              <h4>Reference</h4>
+              <p lang="en" tabindex="0">It can be gold or white.</p>
+            </div>
+            <div class="demo-live">
+              <h4>Streaming output</h4>
+              <p class="demo-stream" tabindex="0"><span class="demo-waiting">Waiting for the first token…</span><span class="demo-text" lang="en" hidden></span></p>
+            </div>
+          </div>
+        </div>
+        <details class="demo-transcript">
+          <summary>Emission timing</summary>
+          <ol>
+            <li data-emit-at="1.250"><time datetime="PT1.250S">1.250 s</time> · <span lang="en">It can be gold</span></li>
+            <li data-emit-at="1.875"><time datetime="PT1.875S">1.875 s</time> · <span lang="en">It can be gold or white</span></li>
+            <li data-emit-at="2.458"><time datetime="PT2.458S">2.458 s</time> · <span lang="en">It can be gold or white.</span></li>
+          </ol>
+        </details>
+      </article>
+    </div>
+    <p class="demo-credit">Brier-guided MLP on a prefix-adapted How2Sign translator, with 15-frame reads, α = 0.05, and beam size 4. Subtitle times follow the source clips at 24 FPS.</p>
+    <p class="demo-credit">Source footage: <a href="https://how2sign.github.io/">How2Sign</a> (Duarte et al., CVPR 2021). The released clips were repackaged as silent MP4s for playback. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
   </section>
 
   <section id="paper-results" class="wrap section-space manuscript-results">
