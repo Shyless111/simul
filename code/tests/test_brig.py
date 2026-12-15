@@ -9,7 +9,8 @@ from transformers import T5Config, T5ForConditionalGeneration
 
 from brig import adaptation_loss, brier, lag_ms, policy_loss, stable_lengths, stream
 from model import PoseEncoder, Translator
-from run import main, rouge_l
+from evaluate import rouge_l, score
+from run import main
 
 
 def test_brier_signed_gain():
@@ -72,11 +73,24 @@ def test_pipeline(tmp_path, monkeypatch, capsys):
     torch.save(PoseEncoder().state_dict(), "pose.pt")
     np.save("pose.npy", np.random.default_rng(0).random((4, 133, 3)))
     (tmp_path / "tiny.jsonl").write_text(json.dumps(dict(pose="pose.npy", text="3 4 5 6")))
-    for stage in ("offline", "adapt", "policy", "eval"):
+    for stage in ("offline", "prefixes", "adapt", "policy", "eval"):
+        if stage == "adapt":
+            # The populated prefix cache must avoid another greedy teacher pass.
+            def fail(*args):
+                raise AssertionError("cache miss")
+            monkeypatch.setattr("prefixes.teacher_targets", fail)
         monkeypatch.setattr(sys, "argv", ["run.py", stage, "How2Sign", "tiny.jsonl",
                                          "--backbone", "pose.pt", "--device", "cpu",
                                          "--epochs", "1", "--alpha", "0", "1", "--chunk", "2"])
         main()
+    root = tmp_path / "runs" / "How2Sign"
+    trace = root / "evaluation" / "tiny" / "chunk2-alpha1.0.jsonl"
+    assert score([json.loads(trace.read_text())])["bleu4"] == pytest.approx(100)
+    monkeypatch.setattr(sys, "argv", ["run.py", "policy", "How2Sign", "tiny.jsonl",
+                                     "--backbone", "pose.pt", "--device", "cpu",
+                                     "--epochs", "2", "--resume"])
+    main()
+    assert torch.load(root / "policy.resume.pt", weights_only=True)["epoch"] == 2
     results = [json.loads(s) for s in capsys.readouterr().out.splitlines() if s.startswith("{")]
     assert len(results) == 2
     assert results[0]["al_ms"] > results[1]["al_ms"]

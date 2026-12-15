@@ -4,14 +4,17 @@
 
 ## Code
 
-[Setup and training instructions](code/README.md) · [Requirements](code/requirements.txt)
+[Installation and data formats](code/README.md) · [Training](code/scripts/train.sh) · [Evaluation](code/scripts/evaluate.sh) · [Self-contained CPU example](code/scripts/smoke.sh)
 
-| Source | Contents |
+| Workflow | Source |
 | --- | --- |
-| [brig.py](code/brig.py) | Brier gain, policy loss and READ/WRITE decisions |
-| [model.py](code/model.py) | Pose encoder and translation model |
-| [run.py](code/run.py) | Training and evaluation |
-| [test_brig.py](code/test_brig.py) | CPU tests |
+| Video and pose preparation | [Pose extraction](code/extract_pose.py) · [Uni-Sign conversion](code/prepare.py) · [Dataset checks](code/data.py) |
+| Translator | [Model](code/model.py) · [ST-GCN](code/stgcn_layers/stgcn_block.py) · [Skeleton graphs](code/stgcn_layers/gcn_utils.py) |
+| Offline and hybrid training | [Training loop](code/train.py) · [Stable teacher targets](code/prefixes.py) |
+| Adaptive policy | [Brier gain and READ/WRITE decisions](code/brig.py) |
+| Experiment management | [CLI](code/run.py) · [Distributed training](code/distributed.py) · [Checkpoint recovery](code/checkpoint.py) |
+| Translation and scoring | [Single-clip inference](code/infer.py) · [Evaluation and rescoring](code/evaluate.py) |
+| Verification | [Training pipeline](code/tests/test_brig.py) · [Data](code/tests/test_data.py) · [Distributed updates](code/tests/test_distributed.py) |
 
 ## Demos
 

@@ -80,7 +80,7 @@ class Translator(nn.Module):
         state = state.get("model", state)
         self.pose.load_state_dict({k: state[k] for k in self.pose.state_dict()})
         self.pose.requires_grad_(False).eval()
-        self.tokenizer = AutoTokenizer.from_pretrained(lm or name, use_fast=False)
+        self.tokenizer = AutoTokenizer.from_pretrained(lm or name, use_fast=False, legacy=False)
         self.lm = AutoModelForSeq2SeqLM.from_pretrained(lm or name)
         self.width = self.lm.config.d_model
         self.bridge = nn.Identity() if self.width == 768 else nn.Linear(768, self.width)

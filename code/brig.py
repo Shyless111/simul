@@ -2,6 +2,8 @@
 import torch
 from torch import nn
 
+from distributed import total
+
 
 def read_policy(width):
     return nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 128), nn.GELU(),
@@ -18,8 +20,11 @@ def brier(logits, labels):
 def policy_loss(scores, gain):
     """Eq. 8 over the concatenated, unpadded target positions of a batch."""
     gain = gain.detach()
-    normalized = (gain - gain.mean()) / (gain.var(unbiased=False) + 1e-5).sqrt()
-    return (0.05 * scores.square() - scores * normalized).mean()
+    count, summed = total(torch.stack((gain.new_tensor(gain.numel()), gain.sum())))
+    centered = gain - summed / count
+    variance = total(centered.square().sum()) / count
+    normalized = centered / (variance + 1e-5).sqrt()
+    return (0.05 * scores.square() - scores * normalized).sum() / count
 
 
 def stable_lengths(matches):
