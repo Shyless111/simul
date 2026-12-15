@@ -5,7 +5,7 @@
   --blue: #4963ed;
   --line: #dedede;
   --soft: #f5f5f5;
-  --orange: #ac581e;
+
 }
 
 * { box-sizing: border-box; }
@@ -70,11 +70,11 @@ h3 { font-size: 1.25rem; }
 }
 .teaser-panels img {
   /* Show the diagram below each baked-in title. The link opens the original. */
-  aspect-ratio: 884 / 264;
+  aspect-ratio: 880 / 264;
   object-fit: cover;
-  object-position: center 11.46%;
+  object-position: center 12%;
 }
-.teaser-panel + .teaser-panel img { aspect-ratio: 884 / 290; object-position: bottom; }
+.teaser-panel + .teaser-panel img { aspect-ratio: 880 / 292; object-position: bottom; }
 .motivation-figure figcaption {
   max-width: 48rem;
   margin-inline: auto;
@@ -87,25 +87,10 @@ h3 { font-size: 1.25rem; }
 .method h2 { margin-bottom: .75rem; }
 .framework-figure { margin-inline: 0; }
 .method p { max-width: 48rem; margin-inline: auto; text-align: center; text-wrap: balance; }
-.manuscript-results, #results { max-width: 56rem; }
+.manuscript-results { max-width: 56rem; }
 .manuscript-results { border-bottom: 1px solid var(--line); }
 .comparison-figure { text-align: center; margin-inline: 0; }
 .comparison-figure figcaption { font-size: .9375rem; }
-.paper-downloads {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .75rem 1.5rem;
-  margin: 1rem 0 1.5rem;
-  font-size: .9375rem;
-}
-.technical { border-block: 1px solid var(--line); margin-top: 1.5rem; }
-.technical summary { padding-block: 1rem; cursor: pointer; font-size: .875rem; }
-.detail-body { padding: .25rem 0 .625rem; font-size: .875rem; }
-.manuscript-drafts .paper-figure { margin-inline: 0; border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
-.manuscript-drafts .repeated-draft { max-width: 30rem; margin-inline: auto; }
-.table-footnote { margin: 1rem 0; font-size: .875rem; }
-
 .demos {
   max-width: 74rem;
   padding-inline: 1.5rem;
@@ -211,64 +196,12 @@ h3 { font-size: 1.25rem; }
   .demo-video { width: 10rem; justify-self: center; }
 }
 
-.small-label { font-size: 12px; letter-spacing: .1em; font-weight: 650; }
 .brand { font-weight: 750; letter-spacing: .08em; text-decoration: none; color: var(--ink); }
-.brand span { color: var(--teal); }
-.results-heading { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 38px }
-.results-heading h2 { margin-bottom: 0; text-align: left }
-.results-heading>p { font-size: 13px; line-height: 1.9; color: var(--muted); padding-top: 20px }
-.results-explorer { display: grid; grid-template-columns: minmax(0,1fr) 275px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
-.chart { min-width: 0; padding: 24px 20px 15px }
-.chart-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding-inline: 12px; font-size: 12px; color: var(--muted) }
-.chart-heading span:first-child { font-weight: 600; color: var(--teal) }
-.chart-heading i { display: inline-block; background: var(--teal); width: 7px; height: 7px; border-radius: 50%; margin-right: 8px }
-.plot { position: relative; margin-top: 15px }
-.plot img { display: block; width: 100%; height: auto }
-.plot>svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
-.plot circle { fill: var(--orange); stroke: #fff; stroke-width: 3 }
-.chart-note { font-size: 12px; color: var(--muted); padding: 0 12px; margin: 15px 0 0 }
-.operating-point { background: var(--soft); border-left: 1px solid var(--line); padding: 26px 24px }
-.operating-point .small-label { font-size: 10px; margin-bottom: 24px }
-.operating-point label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600 }
-.operating-point output { color: var(--teal); font-variant-numeric: tabular-nums }
-input[type=range] { width: 100%; accent-color: var(--teal); cursor: pointer; margin: 18px 0 6px }
-.range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted) }
-#slider-hint { font-size: 11px; color: var(--muted); margin: 7px 0 20px }
-.metric { border-top: 1px solid #d6e3df; padding: 14px 0 10px }
-.metric>span { font-size: 12px; color: var(--muted) }
-.metric>strong { display: block; font-size: 27px; letter-spacing: -.025em; line-height: 1.5; font-variant-numeric: tabular-nums }
-.metric small { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0 }
-.secondary-metric { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 10px }
-.point-note { font-size: 11px; color: var(--muted); margin: 22px 0 0 }
-.protocol { margin-top: 30px; padding: 23px 26px; border-radius: 6px; background: #f7f9f9 }
-.protocol h3 { font-size: 14px; margin-bottom: 10px }
-.protocol p { line-height: 1.7; color: var(--muted); font-size: 13px; margin-bottom: 13px }
-.protocol a { font-size: 13px }
 footer { border-top: 1px solid var(--line); padding: 26px 0; display: flex; justify-content: space-between; align-items: center; gap: 20px }
 footer .brand { font-size: 16px }
 footer p { font-size: 12px; color: var(--muted); margin: 0 }
 
-@media (max-width: 1000px) {
-  .results-explorer { grid-template-columns: minmax(0,1fr) 240px }
-  .chart-heading { align-items: flex-start; flex-direction: column; gap: 3px }
-  .operating-point { padding: 24px 18px }
-}
-
 @media (max-width: 680px) {
-  .results-heading { display: block; margin-bottom: 25px }
-  .results-heading>p { padding-top: 0; margin: 22px 0 0 }
-  .results-explorer { grid-template-columns: 1fr }
-  .chart { padding: 18px 8px 20px }
-  .chart-heading { padding: 0 16px; flex-direction: row; font-size: 10px }
-  .chart-note { font-size: 11px }
-  .operating-point { border-left: 0; border-top: 1px solid var(--line); padding: 24px }
-  .operating-point .small-label { font-size: 12px; margin-bottom: 16px }
-  .range-labels,#slider-hint,.point-note { font-size: 12px }
-  .metric { display: flex; justify-content: space-between; align-items: center }
-  .metric>strong { font-size: 24px }
-  .metric>span { font-size: 13px }
-  .secondary-metric { font-size: 13px }
-  .protocol { padding: 20px }
   footer { flex-wrap: wrap; gap: 15px }
   footer p { order: 3; width: 100%; font-size: 12px }
   footer a:last-child { font-size: 13px }
@@ -276,7 +209,12 @@ footer p { font-size: 12px; color: var(--muted); margin: 0 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print {
-  .actions, input, .range-labels, #slider-hint, footer > a:last-child { display: none; }
+  .actions, footer > a:last-child { display: none; }
   .wrap { width: 100%; }
-  .results-explorer { break-inside: avoid; }
+
 }
+
+.comparison-figure + .comparison-figure { margin-top: 2.25rem; }
+.comparison-figure figcaption { max-width: 46rem; margin-inline: auto; }
+.replay-title { margin: 3rem auto 1rem; }
+#system-demo { scroll-margin-top: 5rem; }

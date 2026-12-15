@@ -1,90 +1,55 @@
-# Brier V2: streaming sign language translation code
+# BriG-SiSLT
 
-Anonymous source release for the Brier-gain-supervised READ/WRITE policy. This directory contains the actual policy training implementation, shared translator and streaming decoder dependencies, evaluation metrics, and regression tests.
+This is a compact reference implementation of the manuscript. It starts from precomputed keypoints and a pretrained Uni-Sign pose encoder. It does not include the original training infrastructure, data splits or trained checkpoints. The paper's scores have not been reproduced with this release.
 
-| File | Purpose |
+| Component | Implementation |
 | --- | --- |
-| `brier_policy_v2.py` | Signed-gain normalization, correlation objective, policy batching, training and threshold sweeps |
-| `regret_readiness.py` | Full-vocabulary Brier gain, decoder-state features, prefix sampling and READ/WRITE decisions |
-| `evaluate_brier.py` | Evaluate a saved V2 MLP policy with its matching translator |
-| `models.py`, `datasets.py` | Uni-Sign translator and pose/label loading |
-| `streaming_metrics.py`, `SLRT_metrics.py` | Latency, revision and translation metrics |
-| `tests/` | Numerical, gradient, checkpoint and streaming-decision checks |
-| `source_manifest.json` | Exported source hashes and distribution changes |
+| Frozen pose encoder and language model interface | `model.py`, `stgcn_layers/` |
+| Brier gain, policy objective, stable prefixes, streaming and latency | `brig.py` |
+| Stages I–III and evaluation | `run.py` |
+| Synthetic CPU checks | `test_brig.py` |
 
-Shared research modules retain their existing experimental classes and orchestration helpers. The method presented on the project page is **Brier V2 + MLP**, not the Transformer, cross-attention, REINA or auxiliary-risk variants also present in the source.
+## Setup
 
-## Environment
-
-Checked with Python 3.10.22, PyTorch 2.1.1 + CUDA 12.1, and Transformers 4.40.0. `requirements.txt` records the installed versions used for release checks; a fresh dependency installation has not been verified. Run the commands below from this `code/` directory after extracting the anonymous repository ZIP:
+Use Python 3.10 and run from this directory.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest -q tests
-python brier_policy_v2.py --help
-python evaluate_brier.py --help
+python -m pytest -q
 ```
 
-## Data and checkpoint prerequisites
+Provide a trusted pose checkpoint containing the Uni-Sign pose-only weights, either directly or under `model`. Keys must match `PoseEncoder` including the projection, part embeddings and spatial and temporal ST-GCN blocks. Language weights load from the model identifier below or a local directory supplied with `--lm`.
 
-This source release does **not** contain datasets, language-model files, translator weights, trained policy weights or private experiment traces. The exact prefix-adapted translator used for the reported measurements is not distributed here; source alone cannot reproduce those scores.
+| Dataset | Language model | FPS | α for low / high latency |
+| --- | --- | ---: | --- |
+| CSL-Daily | google/mt5-base | 30 | 0.90 / 0.04 |
+| PHOENIX2014T | google/flan-t5-xl | 25 | 0.95 / 0.04 |
+| How2Sign | google/mt5-base | 24 | 0.90 / 0.05 |
 
-Prepare CSL-Daily labels and pose sequences in the format consumed by `datasets.StreamingPoseDataset`. Edit relative paths in `config.py` as needed:
+Prepare one UTF-8 JSONL manifest for each official split. Each line contains a pose path relative to the manifest and the reference translation. For example, a How2Sign entry could be
 
-```text
-code/
-  data/CSL_Daily/labels.train
-  data/CSL_Daily/labels.dev
-  data/CSL_Daily/labels.test
-  dataset/CSL_Daily/pose_format/
-  pretrained_weight/mt5-base/
+```json
+{"pose":"poses/clip.npy","text":"You want to make sure that the liquid is clear and color free."}
 ```
 
-The translator checkpoint must contain a `model` state dictionary and match the Uni-Sign architecture. Brier policy training assumes an already prefix-adapted translator. Training that translator is a separate stage; an unadapted checkpoint does not reproduce the reported setting.
+Each NumPy file contains a single signer in COCO-WholeBody order, shape `[frames, 133, 3]`, with x, y and confidence at the original frame rate. Normalize only after slicing the observed frames. No future frame contributes to prefix normalization.
 
-The backbone follows [Uni-Sign](https://github.com/ZechengLi19/Uni-Sign). Third-party attribution is retained. This release does not change upstream licenses or ownership.
+## Training and inference
 
-## Training
-
-Set `BASE` to a compatible prefix-adapted translator. First generate the fixed test-reference trace used by the original trainer's audit:
+Run each command in order for the same dataset and backbone. Substitute the appropriate manifests and thresholds from the table for other datasets.
 
 ```bash
-BASE=/absolute/path/to/prefix_adapted_translator.pth
-CUDA_VISIBLE_DEVICES=0 python regret_readiness.py \
-  --mode eval --control-wait1 --finetune "$BASE" \
-  --output_dir out/csl_daily_candidate_regret_read10_20261114/full_wait1_control \
-  --read-stride 10 --fps 30 --test-limit 0
+python run.py offline How2Sign data/train.jsonl --backbone pose.pt
+python run.py adapt   How2Sign data/train.jsonl --backbone pose.pt
+python run.py policy  How2Sign data/train.jsonl --backbone pose.pt
+python run.py eval    How2Sign data/test.jsonl  --backbone pose.pt --alpha 0.90 0.05
 ```
 
-Then run the original training entry point:
+Checkpoints are saved in `runs/<dataset>/` after each epoch. Use a separate `--out` directory for each independent run. Defaults follow Section 6 and Appendix B with 20/10/10 epochs, AdamW, learning rate and weight decay both 0.0001, and an effective batch of 32. This single-device implementation accumulates translation gradients per example. The paper used four GPUs. FLAN-T5-XL requires substantial memory.
 
-```bash
-CUDA_VISIBLE_DEVICES=0 python brier_policy_v2.py \
-  --gpu 0 --finetune "$BASE" --policy-arch mlp \
-  --policy-batch-size 16 --epochs 5 --lr 0.0001 \
-  --lambda-reg 0.05 --bn-epsilon 0.00001 \
-  --output_dir out/brier_v2
-```
+1. **Offline training** minimizes full-video cross-entropy. The pretrained visual extractor stays frozen in all stages. A learned projection adapts the 768-dimensional visual features to FLAN-T5-XL.
+2. **Hybrid prefix adaptation** computes stable targets once with the frozen Stage I model before updating it. For every frame prefix, teacher forcing on the full greedy hypothesis gives the same matching tokens up to the first greedy disagreement. Equation 9 takes the running maximum of these lengths. This exact preprocessing can be expensive. A uniform random prefix then contributes proportional and stable targets with ρ = 0.5 and γ = 0.25. Empty targets contribute zero. Partial targets omit EOS.
+3. **Policy learning** freezes the adapted translator and trains a 128-unit two-layer MLP on final decoder states. Full-vocabulary Brier gain is standardized over all valid positions in each batch. The loss includes the squared READ score with λ = 0.05.
+4. **Streaming** follows Algorithm 1 with greedy next-token selection and 15-frame chunks. A score above α or premature EOS triggers another READ. Multiple tokens can be emitted without reading. Evaluation reports SacreBLEU-4, mean sentence ROUGE-L F1 and mean token Average Lagging in milliseconds. This implementation uses SacreBLEU zh tokenization for Chinese and 13a otherwise. Empty translations and missing EOS at the safety limit raise an error.
 
-The original launcher waits for at least 45,000 MiB free GPU memory. It evaluates all 1,176 test videos at each threshold after every epoch. Output directories must be new. `--smoke` uses a small subset and two policy epochs, but still needs real data and weights.
-
-Checkpoints are saved to `out/brier_v2/policy/epochN_policy.pth`. The 98,561-parameter policy uses detached prefix decoder states, signed full-vocabulary Brier gains, valid-token batch standardization, and `-mean(q*z) + 0.05*mean(q*q)`. Only policy weights are optimized.
-
-The original experiment used test curves for exploratory selection. For confirmatory evaluation, lock choices without using the final test split. This limitation is disclosed on the project page.
-
-## Evaluation
-
-The evaluator verifies the translator's SHA-256 fingerprint against the policy checkpoint:
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python evaluate_brier.py \
-  --base "$BASE" \
-  --policy out/brier_v2/policy/epoch4_policy.pth \
-  --threshold 0.045 --output-dir out/brier_eval_alpha0045
-```
-
-Add `--limit 2` for a two-video check. The original streaming decoder uses the sigmoid READ score directly: READ if `q > threshold`, otherwise commit a greedy token; nonfinal EOS forces READ, and the final video prefix bypasses the policy. Results include traces, BLEU-4, token/character average lagging, normalized erasure, early EOS and truncation counts.
-
-## Verification limits
-
-Release checks cover CPU numerical tests and mocked streaming examples. Full GPU training and dataset evaluation are not rerun for publication. Data and checkpoints remain separate prerequisites.
+The synthetic tests exercise the training and checkpoint flow with a tiny T5 model and scripted output tokens. They do not measure translation quality.

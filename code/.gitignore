@@ -1,8 +1,0 @@
-__pycache__/
-.pytest_cache/
-out/
-data/
-dataset/
-pretrained_weight/
-*.pth
-*.pt

@@ -3,14 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Is the Context Enough? A three-stage framework for simultaneous sign language translation, with streaming translation videos, manuscript figures and anonymous source code.">
+  <meta name="description" content="Is the Context Enough? BriG-SiSLT is a three-stage framework for simultaneous sign language translation, with streaming translation videos, manuscript figures and anonymous source code.">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <title>Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <script src="assets/results.js" defer></script>
-  <script src="page.js" defer></script>
   <script src="demos.js" defer></script>
 </head>
 <body>
@@ -21,8 +19,9 @@
     <p class="authors">Anonymous Authors</p>
     <div class="actions">
       <a class="button" href="https://anonymous.4open.science/r/simul-C07E/code/" target="_blank" rel="noopener noreferrer">Code</a>
-      <a class="button" href="#demos">Demos</a>
       <a class="button" href="#paper-results">Results</a>
+      <a class="button" href="#demos">Demos</a>
+      <a class="button" href="#system-demo">System</a>
     </div>
   </section>
 
@@ -30,11 +29,11 @@
     <a class="teaser-panels" href="assets/paper/offline-vs-streaming.png" target="_blank" rel="noopener" aria-label="Open the full offline and streaming translation diagram">
       <span class="teaser-panel">
         <span class="teaser-title">(a) Offline Sign Language Translation</span>
-        <img src="assets/paper/offline-vs-streaming.png" width="884" height="648" alt="Offline translation observes the complete sign video.">
+        <img src="assets/paper/offline-vs-streaming.png" width="880" height="660" alt="Offline translation observes the complete sign video.">
       </span>
       <span class="teaser-panel">
         <span class="teaser-title">(b) Simultaneous Sign Language Translation</span>
-        <img src="assets/paper/offline-vs-streaming.png" width="884" height="648" alt="Streaming translation decides whether to observe more frames or emit the next token.">
+        <img src="assets/paper/offline-vs-streaming.png" width="880" height="660" alt="Streaming translation decides whether to observe more frames or emit the next token.">
       </span>
     </a>
     <figcaption>At each step, a simultaneous translator decides whether the observed sign video contains enough evidence to emit the next token.</figcaption>
@@ -43,7 +42,7 @@
   <section id="overview" class="overview wrap section-space">
     <h2>Abstract</h2>
     <div class="prose">
-      <p>Simultaneous Sign Language Translation (SimulSLT) aims to incrementally translate sign video streams into spoken-language text in real time. The primary challenge of this task is balancing translation quality and latency, which is especially acute in sign language due to unevenly distributed visual information. Ideally, a model should emit tokens once the observed visual context is sufficient and wait otherwise. To optimize this trade-off, we follow a guiding principle: wait only if doing so provides informative context for next-token prediction. Following this principle, we design an adaptive policy that makes READ/WRITE decisions for the translation model based on Brier gain, which quantifies the predictive benefit resulting from future frames. To convert an offline SLT model into a simultaneous translator under this policy, we formulate a three-stage framework comprising offline training, prefix adaptation, and policy learning. In particular, we introduce a stable prefix-to-prefix strategy in the second stage, enabling the offline translator to reliably handle partial visual inputs. Our experiments on CSL-Daily, PHOENIX2014T, and How2Sign demonstrate that our approach achieves a better trade-off between translation quality and latency compared to existing methods.</p>
+      <p>Simultaneous Sign Language Translation (SimulSLT) aims to incrementally translate sign video streams into spoken-language text in real time. Due to the uneven temporal distribution of linguistic information in sign language, achieving a balance between translation quality and latency remains a significant challenge. In this paper, we introduce a strategy to optimize this trade-off: wait for more input only if doing so provides informative context for next-token prediction. Based on this strategy, we propose BriG-SiSLT with an adaptive READ/WRITE policy supervised by Brier gain, which quantifies the predictive benefit of future frames. To adapt an offline SLT model for streaming inference under this policy, we formulate a three-stage training framework comprising offline training, hybrid prefix adaptation, and adaptive policy learning. During adaptation, we combine full-video, direct-prefix, and stable-prefix supervision to enable reliable translation from partial visual inputs. Our experiments on CSL-Daily, PHOENIX2014T, and How2Sign demonstrate that our approach achieves a better trade-off between translation quality and latency compared to existing methods. Our code is available in an anonymous repository.</p>
     </div>
   </section>
 
@@ -51,14 +50,26 @@
     <div class="wrap">
       <h2>Method</h2>
       <figure class="paper-figure framework-figure">
-        <a href="assets/paper/three-stage-framework.png" target="_blank" rel="noopener"><img src="assets/paper/three-stage-framework.png" width="1828" height="748" loading="lazy" alt="Three stages: offline translation training, prefix adaptation, and Brier-guided policy learning with a frozen translator."></a>
+        <a href="assets/paper/framework.png" target="_blank" rel="noopener"><img src="assets/paper/framework.png" width="1840" height="740" loading="lazy" alt="Offline training, hybrid prefix adaptation and adaptive policy learning."></a>
       </figure>
-      <p>We train an offline translator, adapt it to partial video, then freeze it and train a Brier-guided READ/WRITE policy.</p>
+      <p>BriG-SiSLT adapts an offline translator using direct and stable prefixes. A small policy learns from Brier gain when to read another chunk and when to emit the next token.</p>
     </div>
   </section>
 
+  <section id="paper-results" class="wrap section-space manuscript-results">
+    <h2>Main results</h2>
+    <figure class="paper-figure comparison-figure">
+      <a href="assets/paper/main-results.png" target="_blank" rel="noopener"><img src="assets/paper/main-results.png" width="1820" height="1084" loading="lazy" alt="Table 1. Offline and simultaneous translation results for CSL-Daily, PHOENIX2014T and How2Sign."></a>
+      <figcaption>Table 1. Low- and high-latency results. Average Lagging (AL) is in milliseconds. † denotes the average full-video duration and ♣ marks methods reimplemented with the same visual backbone.</figcaption>
+    </figure>
+    <figure class="paper-figure comparison-figure">
+      <a href="assets/paper/quality-latency.png" target="_blank" rel="noopener"><img src="assets/paper/quality-latency.png" width="1836" height="652" loading="lazy" alt="Figure 3. BLEU versus Average Lagging for four streaming methods and the offline translator."></a>
+      <figcaption>Figure 3. Translation quality versus Average Lagging in seconds. Higher BLEU and lower latency are preferable.</figcaption>
+    </figure>
+  </section>
+
   <section id="demos" class="demos wrap section-space" aria-labelledby="demo-heading">
-    <h2 id="demo-heading" class="demo-heading">Streaming translation demos</h2>
+    <h2 id="demo-heading" class="demo-heading">PHOENIX2014T streaming demos</h2>
     <p class="demo-intro">Play a clip to see the German translation appear as the signer moves. <a href="#how2sign-demos">View the How2Sign demos</a>.</p>
     <div class="demo-grid">
       <article class="demo-card">
@@ -308,7 +319,7 @@
         </details>
       </article>
     </div>
-    <p class="demo-credit">Qualitative policy transfer from CSL-Daily to a prefix-adapted PHOENIX2014T translator. Brier V2 MLP (epoch 4), α = 0.045, 10-frame reads and greedy decoding. The timings follow the source video at 25 FPS. Outputs can differ from the reference.</p>
+    <p class="demo-credit">These earlier transfer examples use a CSL-Daily policy with 10-frame reads at 25 FPS (α = 0.045, greedy decoding). The main experiments use 15-frame chunks.</p>
     <p class="demo-credit">Source footage: <a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> (Camgöz et al., CVPR 2018). Released frames encoded as MP4. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
   </section>
 
@@ -548,32 +559,10 @@
     <p class="demo-credit">Source footage: <a href="https://how2sign.github.io/">How2Sign</a> (Duarte et al., CVPR 2021). The released clips were repackaged as silent MP4s for playback. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
   </section>
 
-  <section id="paper-results" class="wrap section-space manuscript-results">
-    <h2>Results</h2>
-    <figure class="paper-figure comparison-figure">
-      <a href="assets/paper/comparison-table.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot of manuscript Table 1"><img src="assets/paper/comparison-table.png" width="1812" height="880" loading="lazy" alt="Manuscript Table 1 comparing average lagging, BLEU and ROUGE-L on CSL-Daily, PHOENIX2014T and How2Sign."></a>
-      <figcaption>Table 1. Comparison with offline and simultaneous SLT methods. AL is in milliseconds. † marks the average full-video duration.</figcaption>
-    </figure>
-    <p class="paper-downloads"><a href="assets/paper/comparison-table.csv" download>Table data (CSV)</a><a href="#results">Recorded threshold sweep</a></p>
-    <details class="technical manuscript-drafts"><summary>Additional plot panels from the supplied draft</summary>
-      <div class="detail-body"><p>These panels are included as manuscript excerpts. Their current labels and repeated content are retained; they are not presented here as verified SLT benchmark or ablation results.</p></div>
-      <figure class="paper-figure"><a href="assets/paper/draft-comparison.png" target="_blank" rel="noopener"><img src="assets/paper/draft-comparison.png" width="956" height="359" loading="lazy" alt="Draft three-panel quality versus latency plot, whose original panel labels are En–De, En–Es and En–Fr."></a><figcaption><strong>Draft comparison plot.</strong> The supplied panel is labeled En–De, En–Es and En–Fr. Its labels do not match the SLT datasets named in the manuscript caption.</figcaption></figure>
-      <figure class="paper-figure repeated-draft"><a href="assets/paper/draft-ablation.png" target="_blank" rel="noopener"><img src="assets/paper/draft-ablation.png" width="389" height="335" loading="lazy" alt="Draft ablation plot with BLEU versus average lagging, reused three times in the supplied manuscript."></a><figcaption><strong>Repeated draft ablation panel.</strong> The same embedded graphic appears under three figure captions in the supplied manuscript; it is shown once here.</figcaption></figure>
-      <p class="table-footnote">The manuscript’s case-study figure contains a caption only, with no accompanying graphic.</p>
-    </details>
-  </section>
-
-  <section id="results" class="wrap section-space">
-    <div class="results-heading"><div><h2>MLP threshold sweep</h2></div><p>Earlier CSL-Daily experiment · 1,176 videos per point<br>Frozen checkpoint · Epoch 4 policy<br>Greedy decoding · 30 FPS · No revisions</p></div>
-    <div class="results-explorer">
-      <div class="chart"><div class="chart-heading"><span><i aria-hidden="true"></i>Brier V2 + MLP</span><span>All 48 measured epoch-4 points</span></div><div class="plot"><img src="assets/quality-latency.svg" width="800" height="370" alt="All 48 measured epoch-4 quality versus token average lagging results, connected in latency order without smoothing."><svg id="marker-overlay" viewBox="0 0 800 370" aria-hidden="true"><circle id="selected-point" cx="250.32" cy="113.29" r="8"/></svg></div><p class="chart-note">Lines connect measurements; intermediate performance is not inferred. Average lagging measures source delay, not wall-clock runtime.</p></div>
-      <div class="operating-point"><p class="small-label">EXPLORE AN OPERATING POINT</p><label for="threshold">READ threshold α <output id="alpha" for="threshold">0.045</output></label><input id="threshold" type="range" min="0" max="47" value="19" step="1" aria-describedby="slider-hint" disabled><div class="range-labels"><span>Wait more</span><span>Write earlier</span></div><p id="slider-hint">Each step selects a measured threshold.</p><div class="metric"><span>Translation quality</span><strong id="bleu">22.51 <small>BLEU-4</small></strong></div><div class="metric"><span>Token average lagging</span><strong id="latency">1,514 <small>ms</small></strong></div><div class="secondary-metric">Character AL <span id="character-latency">1,621 ms</span></div><p class="point-note" aria-live="polite" id="point-status">Epoch 4 · α = 0.045 · 1,176 samples</p><noscript><p>Enable JavaScript to explore the measured operating points. The chart and downloadable results remain available.</p></noscript></div>
-    </div>
-    <aside class="protocol"><h3>How to read these results</h3><p>This earlier implementation snapshot is separate from the manuscript comparison table above. These are exploratory results from a single training seed. The base checkpoint and policy analyses used the test set; epoch 4 was manually chosen for denser threshold evaluation. This is not an independent final test or a controlled loss-only ablation. No statistical significance or state-of-the-art claim is made. Every recorded point has zero normalized erasure (NE = 0).</p><a href="assets/results.csv" download>Download all 96 recorded results (CSV)</a></aside>
-  </section>
+  <h2 class="replay-title">System demo</h2>
   <section id="system-demo" aria-label="Interactive translation replay"></section>
   <script src="assets/system-demo.js"></script>
 </main>
-<footer class="wrap"><a class="brand" href="#">BRIER<span>/</span></a><p>Anonymous Authors · Research project page</p><a href="#main">Back to top</a></footer>
+<footer class="wrap"><a class="brand" href="#">BriG-SiSLT</a><p>Anonymous Authors</p><a href="#main">Back to top</a></footer>
 </body>
 </html>
