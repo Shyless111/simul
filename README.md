@@ -2,8 +2,20 @@
 
 **BriG-SiSLT** learns when to wait for more signing and when to emit a token. The READ policy uses the current decoder state. During training, Brier gain measures how much the complete video improves the prediction of the reference token.
 
+## Code
+
+[Setup and training instructions](code/README.md) · [Requirements](code/requirements.txt)
+
+| Source | Contents |
+| --- | --- |
+| [brig.py](code/brig.py) | Brier gain, policy loss and READ/WRITE decisions |
+| [model.py](code/model.py) | Pose encoder and translation model |
+| [run.py](code/run.py) | Training and evaluation |
+| [test_brig.py](code/test_brig.py) | CPU tests |
+
+## Demos
+
 - [Project page](https://anonymous.4open.science/w/simul-C07E/index.html)
-- [Implementation and setup](code/README.md)
 - [Streaming examples](https://anonymous.4open.science/w/simul-C07E/index.html#demos)
 - [Interactive system replay](https://anonymous.4open.science/w/simul-C07E/index.html#system-demo)
 
