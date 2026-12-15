@@ -51,7 +51,6 @@ h3 { font-size: 1.25rem; }
 .paper-figure a, .paper-figure img { display: block; }
 .paper-figure img { width: 100%; height: auto; background: #fff; }
 .paper-figure figcaption { margin-top: 1rem; }
-.system-preview { max-width: 46rem; margin-inline: auto; }
 .motivation-figure { max-width: 54rem; margin-bottom: 0; padding-bottom: 3rem; }
 .motivation-figure .teaser-panels {
   display: grid;

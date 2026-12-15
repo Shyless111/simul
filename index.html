@@ -18,11 +18,6 @@
 <main id="main">
   <section class="hero wrap" aria-labelledby="title">
     <h1 id="title">Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation</h1>
-    <figure class="paper-figure system-preview">
-      <a href="assets/paper/system-interface.png" target="_blank" rel="noopener" aria-label="Open the full-size translation interface">
-        <img src="assets/paper/system-interface.png" width="3576" height="2142" fetchpriority="high" alt="Live sign language translation interface showing the signer, recent video frames and incremental English translations.">
-      </a>
-    </figure>
     <p class="authors">Anonymous Authors</p>
     <div class="actions">
       <a class="button" href="https://anonymous.4open.science/r/simul-C07E/code/" target="_blank" rel="noopener noreferrer">Code</a>
@@ -576,6 +571,8 @@
     </div>
     <aside class="protocol"><h3>How to read these results</h3><p>This earlier implementation snapshot is separate from the manuscript comparison table above. These are exploratory results from a single training seed. The base checkpoint and policy analyses used the test set; epoch 4 was manually chosen for denser threshold evaluation. This is not an independent final test or a controlled loss-only ablation. No statistical significance or state-of-the-art claim is made. Every recorded point has zero normalized erasure (NE = 0).</p><a href="assets/results.csv" download>Download all 96 recorded results (CSV)</a></aside>
   </section>
+  <section id="system-demo" aria-label="Interactive translation replay"></section>
+  <script src="assets/system-demo.js"></script>
 </main>
 <footer class="wrap"><a class="brand" href="#">BRIER<span>/</span></a><p>Anonymous Authors · Research project page</p><a href="#main">Back to top</a></footer>
 </body>
