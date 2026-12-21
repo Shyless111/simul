@@ -18,8 +18,10 @@
     }));
     return {id, source, events};
   });
-  let index = 0, last = -2, frame = -1, timer, visible = false;
-  let automatic = !reduced, rate = 1, pose = typeof handMotion !== "undefined";
+  const bounds = box.getBoundingClientRect();
+  let visible = bounds.top < innerHeight && bounds.bottom > 0;
+  let index = 0, last = -2, frame = -1, timer;
+  let automatic = true, rate = 1, pose = typeof handMotion !== "undefined";
   overlay.hidden = !pose || !ctx;
 
   // Match each 24 FPS video frame to its RTMLib wrist and finger landmarks.
@@ -89,6 +91,7 @@
   }
   function start() {
     clearTimeout(timer);
+    timer = undefined;
     if (video.ended) video.currentTime = 0;
     video.playbackRate = rate;
     video.play().catch(error => {
@@ -97,6 +100,7 @@
   }
   function loadClip(i) {
     clearTimeout(timer);
+    timer = undefined;
     index = (i+clips.length)%clips.length;
     const {source,events} = clips[index];
     last = -2;
@@ -106,7 +110,10 @@
     canvas.width = source.width;
     canvas.height = source.height;
     video.removeAttribute("poster");
-    if (video.src !== source.src) video.src = source.src;
+    if (video.src !== source.src) {
+      video.autoplay = false;
+      video.src = source.src;
+    }
     video.preload = "auto";
     slider.max = events.at(-1).time;
     find("time:last-of-type").textContent = events.at(-1).time.toFixed(2)+"s";
@@ -116,10 +123,10 @@
       dot.style.left = 100*evt.time/slider.max+"%";
       return dot;
     }));
-    render(0);
+    render(video.currentTime);
     if (video.readyState >= 2) draw(video.currentTime,true);
-    button(false);
-    if (automatic && visible) start();
+    button(!video.paused);
+    if (automatic && visible && !document.hidden) start();
   }
   function toggle() {
     automatic = video.paused;
@@ -142,6 +149,7 @@
   find(".chooser button:last-child").onclick = () => loadClip(index+1);
   slider.oninput = () => {
     clearTimeout(timer);
+    timer = undefined;
     automatic = false;
     video.pause();
     video.currentTime = Number(slider.value);
@@ -152,7 +160,8 @@
   video.onended = () => {
     render(clips[index].events.at(-1).time);
     button(false);
-    if (automatic && !reduced) timer = setTimeout(()=>loadClip(index+1),2000);
+    if (reduced) automatic = false;
+    if (automatic) timer = setTimeout(()=>loadClip(index+1),2000);
   };
   video.onloadeddata = video.onseeked = () => {
     draw(video.currentTime,true);
@@ -177,14 +186,16 @@
     video.addEventListener("playing", refresh);
   }
   function visibility() {
-    if (!visible || document.hidden) { clearTimeout(timer); video.pause(); }
-    else if (automatic) start();
+    if (!visible || document.hidden) { clearTimeout(timer); timer = undefined; video.pause(); }
+    else if (automatic && video.paused && !timer) start();
   }
-  box.hidden = false;
+  // Native autoplay can start before the deferred scripts. Take over for later clips.
+  video.muted = true;
   loadClip(0);
+  if (!visible || document.hidden) video.pause();
   document.addEventListener("visibilitychange",visibility);
   new IntersectionObserver(([entry])=>{
-    visible = entry.intersectionRatio >= .25;
+    visible = entry.isIntersecting;
     visibility();
-  },{threshold:.25}).observe(box);
+  }).observe(box);
 })();
