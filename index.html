@@ -28,9 +28,17 @@
   </section>
 
   <section class="showcase wrap" aria-label="BriG-SiSLT translation replay" hidden>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+      <filter id="sign-key" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix in="SourceGraphic" result="red" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -11 11 0 0 -0.13"/>
+        <feColorMatrix in="SourceGraphic" result="blue" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 11 -11 0 -0.13"/>
+        <feComposite in="red" in2="blue" operator="in" result="green"/>
+        <feComposite in="SourceGraphic" in2="green" operator="out"/>
+      </filter>
+    </svg>
     <div class="stage-view">
       <div class="sign-view">
-        <video src="assets/demos/how2sign/case-4.mp4" poster="assets/demos/how2sign/case-4.jpg" muted playsinline preload="auto" aria-label="American Sign Language video"></video>
+        <video style="filter:url(#sign-key)" src="assets/demos/how2sign/case-4.mp4" poster="assets/demos/how2sign/case-4.jpg" muted playsinline preload="auto" aria-label="American Sign Language video"></video>
         <canvas aria-hidden="true"></canvas>
         <button class="pose-switch" aria-pressed="true" title="Toggle estimated hand landmarks">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14 8 5l5 7 4-6"/><circle cx="3" cy="14" r="2"/><circle cx="8" cy="5" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="17" cy="6" r="2"/></svg>Hand pose

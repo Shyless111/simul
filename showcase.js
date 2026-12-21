@@ -3,7 +3,7 @@
   const find = selector => box.querySelector(selector);
   const video = find("video");
   const canvas = find("canvas");
-  const ctx = canvas.getContext("2d", {willReadFrequently:true});
+  const ctx = canvas.getContext("2d");
   const overlay = find(".pose-switch");
   const play = find(".play-clip");
   const speed = find(".speed");
@@ -20,38 +20,17 @@
   });
   let index = 0, last = -2, frame = -1, timer, visible = false;
   let automatic = !reduced, rate = 1, pose = typeof handMotion !== "undefined";
-  let composite = Boolean(ctx);
-  overlay.hidden = !pose || !composite;
+  overlay.hidden = !pose || !ctx;
 
   // Match each 24 FPS video frame to its RTMLib wrist and finger landmarks.
   function draw(t, force = false) {
-    if (video.readyState < 2 || !composite) return;
+    if (video.readyState < 2 || !ctx) return;
     const k = Math.floor(t * 24 + 0.0001);
     if (k === frame && !force) return;
     frame = k;
     const {width:w, height:h} = canvas;
-    ctx.drawImage(video,0,0,w,h);
-    // Composite the studio green screen over the stage, only during playback.
-    let image;
-    try {
-      image = ctx.getImageData(0,0,w,h);
-    } catch {
-      // Some local-file viewers restrict video pixels. Keep native playback usable.
-      composite = false;
-      canvas.hidden = overlay.hidden = true;
-      video.style.opacity = 1;
-      return;
-    }
-    const pixels = image.data;
-    for (let i=0;i<pixels.length;i+=4) {
-      const excess = pixels[i+1] - Math.max(pixels[i], pixels[i+2]);
-      if (excess > 3) {
-        pixels[i+3] = 255 - (excess-3)*11;
-        pixels[i+1] -= excess;
-      }
-    }
-    ctx.putImageData(image,0,0);
-    video.style.opacity = 0;
+    // Draw only landmarks. The SVG filter keys the video and poster independently.
+    ctx.clearRect(0,0,w,h);
     if (!pose) return;
     const track = handMotion[clips[index].id];
     const points = track[Math.min(k,track.length-1)];
@@ -121,7 +100,6 @@
     frame = -1;
     canvas.width = source.width;
     canvas.height = source.height;
-    video.style.opacity = 1;
     video.poster = source.dataset.poster || source.poster;
     if (video.src !== source.src) video.src = source.src;
     video.preload = "auto";
