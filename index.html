@@ -10,12 +10,14 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="demos.js" defer></script>
+  <script src="assets/hand-motion.js" defer></script>
+  <script src="showcase.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <main id="main">
   <section class="hero wrap" aria-labelledby="title">
-    <h1 id="title">Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation</h1>
+    <h1 id="title"><span>Is the Context <em>Enough?</em></span> Learning When to Emit in Simultaneous Sign Language Translation</h1>
     <p class="authors">Anonymous Authors</p>
     <div class="actions">
       <a class="button" href="https://anonymous.4open.science/r/simul-C07E/" rel="noreferrer">Code</a>
@@ -23,6 +25,41 @@
       <a class="button" href="#demos">Demos</a>
       <a class="button" href="#system-demo">System</a>
     </div>
+  </section>
+
+  <section class="showcase wrap" aria-label="BriG-SiSLT translation replay" hidden>
+    <div class="stage-view">
+      <div class="sign-view">
+        <video muted playsinline preload="none" aria-label="American Sign Language video"></video>
+        <canvas aria-hidden="true"></canvas>
+        <button class="pose-switch" aria-pressed="true" title="Toggle estimated hand landmarks">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14 8 5l5 7 4-6"/><circle cx="3" cy="14" r="2"/><circle cx="8" cy="5" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="17" cy="6" r="2"/></svg>Hand pose
+        </button>
+      </div>
+      <div class="words-view">
+        <div class="clip-header"><span class="pulse-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>BriG-SiSLT <span class="pair">ASL &nbsp;→&nbsp; English</span></div>
+        <p class="spoken" lang="en"></p>
+        <div class="clip-footer">
+          <span class="phase"></span>
+          <div class="chooser">
+            <button aria-label="Previous clip">‹</button>
+            <span class="position"></span>
+            <button aria-label="Next clip">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="transport">
+      <button class="play-clip" aria-label="Play clip"></button>
+      <time>0.00</time>
+      <div class="rail">
+        <div class="line"></div><div class="markers"></div>
+        <input type="range" min="0" max="1" step="0.001" value="0" aria-label="Seek in the signing video">
+      </div>
+      <time>0.00</time>
+      <button class="speed" aria-label="Playback speed">1×</button>
+    </div>
+    <p class="show-note">Recorded <a href="#how2sign-demos">How2Sign</a> examples. Each dot marks a translation update. Drag the timeline to revisit any moment.</p>
   </section>
 
   <figure class="paper-figure motivation-figure wrap">
