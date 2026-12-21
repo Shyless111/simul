@@ -19,8 +19,8 @@
 ## Demos
 
 - [Project page](https://anonymous.4open.science/w/simul-C07E/index.html)
-- [Streaming examples](https://anonymous.4open.science/w/simul-C07E/index.html#demos)
-- [Interactive system replay](https://anonymous.4open.science/w/simul-C07E/index.html#system-demo)
+- [PHOENIX2014T examples](https://anonymous.4open.science/w/simul-C07E/index.html#demos)
+- [How2Sign examples](https://anonymous.4open.science/w/simul-C07E/index.html#how2sign-demos)
 
 The page reproduces Table 1 and Figure 3 from the manuscript. The examples replay recorded outputs in the browser. No camera access or inference service is required.
 

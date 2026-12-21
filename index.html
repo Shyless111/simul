@@ -23,7 +23,6 @@
       <a class="button" href="https://anonymous.4open.science/r/simul-C07E/" rel="noreferrer">Code</a>
       <a class="button" href="#paper-results">Results</a>
       <a class="button" href="#demos">Demos</a>
-      <a class="button" href="#system-demo">System</a>
     </div>
   </section>
 
@@ -70,25 +69,28 @@
     <p class="show-note">Recorded <a href="#how2sign-demos">How2Sign</a> examples. Each dot marks a translation update. Drag the timeline to revisit any moment.</p>
   </section>
 
-  <figure class="paper-figure motivation-figure wrap">
-    <a class="teaser-panels" href="assets/paper/offline-vs-streaming.png" target="_blank" rel="noopener" aria-label="Open the full offline and streaming translation diagram">
-      <span class="teaser-panel">
-        <span class="teaser-title">(a) Offline Sign Language Translation</span>
-        <img src="assets/paper/offline-vs-streaming.png" width="880" height="660" alt="Offline translation observes the complete sign video.">
-      </span>
-      <span class="teaser-panel">
-        <span class="teaser-title">(b) Simultaneous Sign Language Translation</span>
-        <img src="assets/paper/offline-vs-streaming.png" width="880" height="660" alt="Streaming translation decides whether to observe more frames or emit the next token.">
-      </span>
-    </a>
-    <figcaption>At each step, a simultaneous translator decides whether the observed sign video contains enough evidence to emit the next token.</figcaption>
-  </figure>
-
   <section id="overview" class="overview wrap section-space">
     <h2>Abstract</h2>
     <div class="prose">
       <p>Simultaneous Sign Language Translation (SimulSLT) aims to incrementally translate sign video streams into spoken-language text in real time. Due to the uneven temporal distribution of linguistic information in sign language, achieving a balance between translation quality and latency remains a significant challenge. In this paper, we introduce a strategy to optimize this trade-off: wait for more input only if doing so provides informative context for next-token prediction. Based on this strategy, we propose BriG-SiSLT with an adaptive READ/WRITE policy supervised by Brier gain, which quantifies the predictive benefit of future frames. To adapt an offline SLT model for streaming inference under this policy, we formulate a three-stage training framework comprising offline training, hybrid prefix adaptation, and adaptive policy learning. During adaptation, we combine full-video, direct-prefix, and stable-prefix supervision to enable reliable translation from partial visual inputs. Our experiments on CSL-Daily, PHOENIX2014T, and How2Sign demonstrate that our approach achieves a better trade-off between translation quality and latency compared to existing methods. Our code is available in an anonymous repository.</p>
     </div>
+  </section>
+
+  <section id="motivation" class="wrap section-space" aria-labelledby="motivation-heading">
+    <h2 id="motivation-heading">Motivation</h2>
+    <figure class="paper-figure motivation-figure">
+      <a class="teaser-panels" href="assets/paper/offline-vs-streaming.png" target="_blank" rel="noopener" aria-label="Open the full offline and streaming translation diagram">
+        <span class="teaser-panel">
+          <span class="teaser-title">(a) Offline Sign Language Translation</span>
+          <img src="assets/paper/offline-vs-streaming.png" width="880" height="660" alt="Offline translation observes the complete sign video.">
+        </span>
+        <span class="teaser-panel">
+          <span class="teaser-title">(b) Simultaneous Sign Language Translation</span>
+          <img src="assets/paper/offline-vs-streaming.png" width="880" height="660" alt="Streaming translation decides whether to observe more frames or emit the next token.">
+        </span>
+      </a>
+      <figcaption><strong>Figure 1.</strong> The offline translator sees the full video. After “So you need to,” the simultaneous translator must decide whether to emit <em>find</em> or wait for more context.</figcaption>
+    </figure>
   </section>
 
   <section id="method" class="method section-space">
@@ -604,9 +606,6 @@
     <p class="demo-credit">Source footage: <a href="https://how2sign.github.io/">How2Sign</a> (Duarte et al., CVPR 2021). The released clips were repackaged as silent MP4s for playback. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
   </section>
 
-  <h2 class="replay-title">System demo</h2>
-  <section id="system-demo" aria-label="Interactive translation replay"></section>
-  <script src="assets/system-demo.js" defer fetchpriority="low"></script>
 </main>
 <footer class="wrap"><a class="brand" href="#">BriG-SiSLT</a><p>Anonymous Authors</p><a href="#main">Back to top</a></footer>
 </body>

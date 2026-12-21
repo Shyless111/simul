@@ -51,7 +51,8 @@ h3 { font-size: 1.25rem; }
 .paper-figure a, .paper-figure img { display: block; }
 .paper-figure img { width: 100%; height: auto; background: #fff; }
 .paper-figure figcaption { margin-top: 1rem; }
-.motivation-figure { max-width: 54rem; margin-bottom: 0; padding-bottom: 3rem; }
+#motivation { max-width: 54rem; }
+.motivation-figure { margin: 0; }
 .motivation-figure .teaser-panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -76,11 +77,11 @@ h3 { font-size: 1.25rem; }
 }
 .teaser-panel + .teaser-panel img { aspect-ratio: 880 / 292; object-position: bottom; }
 .motivation-figure figcaption {
-  max-width: 48rem;
-  margin-inline: auto;
-  font-size: 1.25rem;
-  line-height: 1.25;
+  max-width: 46rem;
+  margin: 1.25rem auto 0;
+  font-size: .9375rem;
   text-align: center;
+  text-wrap: balance;
 }
 .overview .prose { text-align: justify; }
 .method .wrap { max-width: 65rem; }
@@ -216,8 +217,6 @@ footer p { font-size: 12px; color: var(--muted); margin: 0 }
 
 .comparison-figure + .comparison-figure { margin-top: 2.25rem; }
 .comparison-figure figcaption { max-width: 46rem; margin-inline: auto; }
-.replay-title { margin: 3rem auto 1rem; }
-#system-demo { scroll-margin-top: 5rem; }
 
 .hero h1 { font-size: clamp(1.15rem,2.15vw,1.7rem); font-weight: 500; margin-bottom: .8rem; }
 .hero h1 span { display: block; font-size: clamp(2.3rem,5.3vw,3.75rem); font-weight: 700; letter-spacing: -.04em; margin-bottom: .25rem; }
