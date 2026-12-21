@@ -122,8 +122,8 @@
     canvas.width = source.width;
     canvas.height = source.height;
     video.style.opacity = 1;
-    video.poster = source.poster;
-    video.src = source.src;
+    video.poster = source.dataset.poster || source.poster;
+    if (video.src !== source.src) video.src = source.src;
     video.preload = "auto";
     slider.max = events.at(-1).time;
     find("time:last-of-type").textContent = events.at(-1).time.toFixed(2)+"s";
@@ -134,6 +134,7 @@
       return dot;
     }));
     render(0);
+    if (video.readyState >= 2) draw(0,true);
     button(false);
     if (automatic && visible) start();
   }

@@ -10,7 +10,7 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="demos.js" defer></script>
-  <script src="assets/hand-motion.js" defer></script>
+  <script src="assets/hand-motion.js" defer fetchpriority="high"></script>
   <script src="showcase.js" defer></script>
 </head>
 <body>
@@ -30,7 +30,7 @@
   <section class="showcase wrap" aria-label="BriG-SiSLT translation replay" hidden>
     <div class="stage-view">
       <div class="sign-view">
-        <video muted playsinline preload="none" aria-label="American Sign Language video"></video>
+        <video src="assets/demos/how2sign/case-4.mp4" poster="assets/demos/how2sign/case-4.jpg" muted playsinline preload="auto" aria-label="American Sign Language video"></video>
         <canvas aria-hidden="true"></canvas>
         <button class="pose-switch" aria-pressed="true" title="Toggle estimated hand landmarks">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14 8 5l5 7 4-6"/><circle cx="3" cy="14" r="2"/><circle cx="8" cy="5" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="17" cy="6" r="2"/></svg>Hand pose
@@ -114,7 +114,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/case-1.mp4" poster="assets/demos/case-1.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Tomorrow’s forecast: source signing video"></video>
+            <video src="assets/demos/case-1.mp4" data-poster="assets/demos/case-1.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Tomorrow’s forecast: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -145,7 +145,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/case-2.mp4" poster="assets/demos/case-2.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Sunday showers: source signing video"></video>
+            <video src="assets/demos/case-2.mp4" data-poster="assets/demos/case-2.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Sunday showers: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -177,7 +177,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/case-3.mp4" poster="assets/demos/case-3.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Wintry weather: source signing video"></video>
+            <video src="assets/demos/case-3.mp4" data-poster="assets/demos/case-3.jpg" width="280" height="400" controls playsinline preload="none" aria-label="Wintry weather: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -208,7 +208,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/case-4.mp4" poster="assets/demos/case-4.jpg" width="210" height="260" controls playsinline preload="none" aria-label="Overnight fog: source signing video"></video>
+            <video src="assets/demos/case-4.mp4" data-poster="assets/demos/case-4.jpg" width="210" height="260" controls playsinline preload="none" aria-label="Overnight fog: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -239,7 +239,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/case-5.mp4" poster="assets/demos/case-5.jpg" width="210" height="260" controls playsinline preload="none" aria-label="Alpine temperatures: source signing video"></video>
+            <video src="assets/demos/case-5.mp4" data-poster="assets/demos/case-5.jpg" width="210" height="260" controls playsinline preload="none" aria-label="Alpine temperatures: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -269,7 +269,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/case-6.mp4" poster="assets/demos/case-6.jpg" width="210" height="260" controls playsinline preload="none" aria-label="North Sea winds: source signing video"></video>
+            <video src="assets/demos/case-6.mp4" data-poster="assets/demos/case-6.jpg" width="210" height="260" controls playsinline preload="none" aria-label="North Sea winds: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -299,7 +299,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/case-7.mp4" poster="assets/demos/case-7.jpg" width="210" height="260" controls playsinline preload="none" aria-label="A cooler start to the week: source signing video"></video>
+            <video src="assets/demos/case-7.mp4" data-poster="assets/demos/case-7.jpg" width="210" height="260" controls playsinline preload="none" aria-label="A cooler start to the week: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -327,7 +327,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/case-8.mp4" poster="assets/demos/case-8.jpg" width="210" height="260" controls playsinline preload="none" aria-label="Monday thunderstorms: source signing video"></video>
+            <video src="assets/demos/case-8.mp4" data-poster="assets/demos/case-8.jpg" width="210" height="260" controls playsinline preload="none" aria-label="Monday thunderstorms: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -369,7 +369,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/how2sign/case-1.mp4" poster="assets/demos/how2sign/case-1.jpg" width="592" height="574" controls playsinline preload="none" aria-label="Checking the liquid: source signing video"></video>
+            <video src="assets/demos/how2sign/case-1.mp4" data-poster="assets/demos/how2sign/case-1.jpg" width="592" height="574" controls playsinline preload="none" aria-label="Checking the liquid: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -400,7 +400,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/how2sign/case-2.mp4" poster="assets/demos/how2sign/case-2.jpg" width="494" height="568" controls playsinline preload="none" aria-label="Dental practice: source signing video"></video>
+            <video src="assets/demos/how2sign/case-2.mp4" data-poster="assets/demos/how2sign/case-2.jpg" width="494" height="568" controls playsinline preload="none" aria-label="Dental practice: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -429,7 +429,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/how2sign/case-3.mp4" poster="assets/demos/how2sign/case-3.jpg" width="472" height="564" controls playsinline preload="none" aria-label="Working with the skin: source signing video"></video>
+            <video src="assets/demos/how2sign/case-3.mp4" data-poster="assets/demos/how2sign/case-3.jpg" width="472" height="564" controls playsinline preload="none" aria-label="Working with the skin: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -458,7 +458,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/how2sign/case-4.mp4" poster="assets/demos/how2sign/case-4.jpg" width="474" height="562" controls playsinline preload="none" aria-label="Watch my fingers: source signing video"></video>
+            <video src="assets/demos/how2sign/case-4.mp4" data-poster="assets/demos/how2sign/case-4.jpg" width="474" height="562" controls playsinline preload="none" aria-label="Watch my fingers: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -486,7 +486,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/how2sign/case-5.mp4" poster="assets/demos/how2sign/case-5.jpg" width="476" height="564" controls playsinline preload="none" aria-label="Daily care: source signing video"></video>
+            <video src="assets/demos/how2sign/case-5.mp4" data-poster="assets/demos/how2sign/case-5.jpg" width="476" height="564" controls playsinline preload="none" aria-label="Daily care: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -514,7 +514,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/how2sign/case-6.mp4" poster="assets/demos/how2sign/case-6.jpg" width="468" height="572" controls playsinline preload="none" aria-label="Introducing yourself: source signing video"></video>
+            <video src="assets/demos/how2sign/case-6.mp4" data-poster="assets/demos/how2sign/case-6.jpg" width="468" height="572" controls playsinline preload="none" aria-label="Introducing yourself: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -542,7 +542,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/how2sign/case-7.mp4" poster="assets/demos/how2sign/case-7.jpg" width="456" height="558" controls playsinline preload="none" aria-label="All the way up and down: source signing video"></video>
+            <video src="assets/demos/how2sign/case-7.mp4" data-poster="assets/demos/how2sign/case-7.jpg" width="456" height="558" controls playsinline preload="none" aria-label="All the way up and down: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -569,7 +569,7 @@
         <div class="demo-playback">
           <div class="demo-video">
             <h4>Source video</h4>
-            <video src="assets/demos/how2sign/case-8.mp4" poster="assets/demos/how2sign/case-8.jpg" width="486" height="562" controls playsinline preload="none" aria-label="Gold or white: source signing video"></video>
+            <video src="assets/demos/how2sign/case-8.mp4" data-poster="assets/demos/how2sign/case-8.jpg" width="486" height="562" controls playsinline preload="none" aria-label="Gold or white: source signing video"></video>
           </div>
           <div class="demo-output">
             <div class="demo-reference">
@@ -598,7 +598,7 @@
 
   <h2 class="replay-title">System demo</h2>
   <section id="system-demo" aria-label="Interactive translation replay"></section>
-  <script src="assets/system-demo.js"></script>
+  <script src="assets/system-demo.js" defer fetchpriority="low"></script>
 </main>
 <footer class="wrap"><a class="brand" href="#">BriG-SiSLT</a><p>Anonymous Authors</p><a href="#main">Back to top</a></footer>
 </body>

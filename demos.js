@@ -1,7 +1,16 @@
 "use strict";
 
+const posterLoader = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    target.poster = target.dataset.poster;
+    posterLoader.unobserve(target);
+  }
+}, {rootMargin: "500px"});
+
 for (const card of document.querySelectorAll(".demo-card")) {
   const video = card.querySelector("video");
+  if (video.dataset.poster) posterLoader.observe(video);
   const stream = card.querySelector(".demo-stream");
   const target = stream.querySelector(".demo-text");
   const waiting = stream.querySelector(".demo-waiting");
