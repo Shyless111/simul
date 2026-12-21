@@ -10,7 +10,7 @@
   const words = find(".spoken");
   const slider = find("input");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const clips = [4,1,3].map(id => {
+  const clips = [1,4,3].map(id => {
     const card = document.querySelector("#how2sign-demos .demo-card:nth-child("+id+")");
     const source = card.querySelector("video");
     const events = [...card.querySelectorAll("[data-emit-at]")].map(item => ({
@@ -23,19 +23,22 @@
   overlay.hidden = !pose || !ctx;
 
   // Match each 24 FPS video frame to its RTMLib wrist and finger landmarks.
-  function draw(t, force = false) {
-    if (video.readyState < 2 || !ctx) return;
-    const k = Math.floor(t * 24 + 0.0001);
+  function draw(t, force = false, presented = false) {
+    const {source, id} = clips[index];
+    if (!ctx || video.readyState < 2 || video.seeking || video.currentSrc !== source.src) return;
+    // Presentation timestamps are frame boundaries. The playback clock can be mid-frame.
+    const k = presented ? Math.round(t * 24) : Math.floor(t * 24 + 0.0001);
     if (k === frame && !force) return;
     frame = k;
     const {width:w, height:h} = canvas;
-    // Draw only landmarks. The SVG filter keys the video and poster independently.
-    ctx.clearRect(0,0,w,h);
+    // Present the decoded image and joints atomically. Never read cross-origin pixels.
+    ctx.drawImage(video,0,0,w,h);
+    video.style.opacity = 0;
     if (!pose) return;
-    const track = handMotion[clips[index].id];
+    const track = handMotion[id];
     const points = track[Math.min(k,track.length-1)];
     for (const start of [0,21]) {
-      ctx.strokeStyle = start ? "#8efceb" : "#c2b5ff";
+      ctx.strokeStyle = start ? "#8efbff" : "#c2b5ff";
       ctx.lineWidth = 2.2;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -98,9 +101,11 @@
     const {source,events} = clips[index];
     last = -2;
     frame = -1;
+    video.style.opacity = 1;
+    canvas.style.filter = video.style.filter;
     canvas.width = source.width;
     canvas.height = source.height;
-    video.poster = source.dataset.poster || source.poster;
+    video.removeAttribute("poster");
     if (video.src !== source.src) video.src = source.src;
     video.preload = "auto";
     slider.max = events.at(-1).time;
@@ -112,7 +117,7 @@
       return dot;
     }));
     render(0);
-    if (video.readyState >= 2) draw(0,true);
+    if (video.readyState >= 2) draw(video.currentTime,true);
     button(false);
     if (automatic && visible) start();
   }
@@ -159,11 +164,18 @@
   };
   if (video.requestVideoFrameCallback) {
     const update = (_,meta) => {
-      if (!video.ended && !video.seeking) { draw(meta.mediaTime); render(meta.mediaTime); }
+      if (!video.ended && !video.seeking) { draw(meta.mediaTime,false,true); render(meta.mediaTime); }
       video.requestVideoFrameCallback(update);
     };
     video.requestVideoFrameCallback(update);
-  } else video.ontimeupdate = () => { draw(video.currentTime); render(video.currentTime); };
+  } else {
+    const refresh = () => {
+      draw(video.currentTime);
+      render(video.currentTime);
+      if (!video.paused) requestAnimationFrame(refresh);
+    };
+    video.addEventListener("playing", refresh);
+  }
   function visibility() {
     if (!visible || document.hidden) { clearTimeout(timer); video.pause(); }
     else if (automatic) start();
