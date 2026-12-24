@@ -21,7 +21,7 @@
   const bounds = box.getBoundingClientRect();
   let visible = bounds.top < innerHeight && bounds.bottom > 0;
   let index = 0, last = -2, frame = -1, timer;
-  let automatic = true, rate = 1, pose = typeof handMotion !== "undefined";
+  let automatic = false, rate = 1, pose = typeof handMotion !== "undefined";
   overlay.hidden = !pose || !ctx;
 
   // Match each 24 FPS video frame to its RTMLib wrist and finger landmarks.
@@ -147,14 +147,21 @@
   };
   find(".chooser button").onclick = () => loadClip(index-1);
   find(".chooser button:last-child").onclick = () => loadClip(index+1);
-  slider.oninput = () => {
+  function seek(value) {
     clearTimeout(timer);
     timer = undefined;
     automatic = false;
     video.pause();
-    video.currentTime = Number(slider.value);
-    render(video.currentTime);
-  };
+    const duration = Number.isFinite(video.duration) && video.duration > 0
+      ? video.duration : clips[index].events.at(-1).time;
+    const time = Math.max(0, Math.min(Number(value) || 0, duration));
+    slider.value = time;
+    if (video.readyState > 0) video.currentTime = time;
+    render(time);
+    if (video.readyState >= 2) draw(time, true);
+  }
+  slider.oninput = () => seek(slider.value);
+  slider.onchange = () => seek(slider.value);
   video.onplay = () => button(true);
   video.onpause = () => button(false);
   video.onended = () => {
@@ -189,7 +196,7 @@
     if (!visible || document.hidden) { clearTimeout(timer); timer = undefined; video.pause(); }
     else if (automatic && video.paused && !timer) start();
   }
-  // Native autoplay can start before the deferred scripts. Take over for later clips.
+  // Keep the first clip paused until the visitor presses play.
   video.muted = true;
   loadClip(0);
   if (!visible || document.hidden) video.pause();
