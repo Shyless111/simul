@@ -7,10 +7,10 @@ import pytest
 import torch
 from transformers import T5Config, T5ForConditionalGeneration
 
-from brig import adaptation_loss, brier, lag_ms, policy_loss, stable_lengths, stream
-from model import PoseEncoder, Translator
-from evaluate import rouge_l, score
-from run import main
+from ..training.brig import adaptation_loss, brier, lag_ms, policy_loss, stable_lengths, stream
+from ..modeling.model import PoseEncoder, Translator
+from ..evaluation.evaluate import rouge_l, score
+from ..cli import main
 
 
 def test_brier_signed_gain():
@@ -63,8 +63,8 @@ def test_pipeline(tmp_path, monkeypatch, capsys):
             vocab_size=8, d_model=16, d_ff=32, d_kv=8, num_heads=2,
             num_layers=1, decoder_start_token_id=0, eos_token_id=1))
 
-    monkeypatch.setattr("model.AutoTokenizer.from_pretrained", lambda *a, **kw: Tokenizer())
-    monkeypatch.setattr("model.AutoModelForSeq2SeqLM.from_pretrained", tiny_lm)
+    monkeypatch.setattr("brig_sislt.modeling.model.AutoTokenizer.from_pretrained", lambda *a, **kw: Tokenizer())
+    monkeypatch.setattr("brig_sislt.modeling.model.AutoModelForSeq2SeqLM.from_pretrained", tiny_lm)
     # Force a finite greedy sequence for the randomly initialized toy model.
     monkeypatch.setattr(Translator, "predict", lambda self, memory, ids:
                         ([3, 4, 5, 6, 1][len(ids)], self.decode(memory, ids).decoder_hidden_states[-1][0, -1]))
@@ -78,7 +78,7 @@ def test_pipeline(tmp_path, monkeypatch, capsys):
             # The populated prefix cache must avoid another greedy teacher pass.
             def fail(*args):
                 raise AssertionError("cache miss")
-            monkeypatch.setattr("prefixes.teacher_targets", fail)
+            monkeypatch.setattr("brig_sislt.training.prefixes.teacher_targets", fail)
         monkeypatch.setattr(sys, "argv", ["run.py", stage, "How2Sign", "tiny.jsonl",
                                          "--backbone", "pose.pt", "--device", "cpu",
                                          "--epochs", "1", "--alpha", "0", "1", "--chunk", "2"])

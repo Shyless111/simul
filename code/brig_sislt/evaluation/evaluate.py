@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 from sacrebleu.metrics import BLEU
 
-from brig import lag_ms, stream
-from data import read_video
-from model import DATASETS
+from ..training.brig import lag_ms, stream
+from ..data.data import read_video
+from ..modeling.model import DATASETS
 
 
 def rouge_l(hyp, ref):

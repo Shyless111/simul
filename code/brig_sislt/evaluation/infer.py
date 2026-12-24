@@ -4,11 +4,11 @@ from pathlib import Path
 
 import torch
 
-from brig import read_policy
-from checkpoint import load
-from data import read_video
-from evaluate import translate
-from model import DATASETS, Translator
+from ..training.brig import read_policy
+from ..training.checkpoint import load
+from ..data.data import read_video
+from .evaluate import translate
+from ..modeling.model import DATASETS, Translator
 
 
 def main():

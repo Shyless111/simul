@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from data import SPLITS, check_split
+from .data import SPLITS, check_split
 
 
 def convert_pose(record):

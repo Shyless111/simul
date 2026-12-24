@@ -7,7 +7,7 @@ import sentencepiece as spm
 import torch
 from transformers import T5Config, T5ForConditionalGeneration, T5Tokenizer
 
-from model import PoseEncoder
+from ..modeling.model import PoseEncoder
 
 
 def create(root):

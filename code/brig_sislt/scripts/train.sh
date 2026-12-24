@@ -9,5 +9,5 @@ if (( ${NPROC_PER_NODE:-1} > 1 )); then
   launcher=(python -m torch.distributed.run --standalone --nproc-per-node "$NPROC_PER_NODE")
 fi
 for stage in offline prefixes adapt policy; do
-  "${launcher[@]}" run.py "$stage" "$dataset" "$manifest" --backbone "$weights" "$@"
+  "${launcher[@]}" -m brig_sislt.cli "$stage" "$dataset" "$manifest" --backbone "$weights" "$@"
 done

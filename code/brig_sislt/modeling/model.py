@@ -3,7 +3,7 @@ import torch
 from torch import nn
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
-from stgcn_layers import adjacency, get_stgcn_chain
+from .stgcn_layers import adjacency, get_stgcn_chain
 
 
 # Language model, prompt language, frames per second

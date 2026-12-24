@@ -5,14 +5,14 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 
-from brig import read_policy
-from checkpoint import load
-from data import check_split, manifest
-from distributed import initialize, world
-from evaluate import evaluate
-from model import DATASETS, Translator
-from prefixes import cache_targets
-from train import train
+from .training.brig import read_policy
+from .training.checkpoint import load
+from .data.data import check_split, manifest
+from .training.distributed import initialize, world
+from .evaluation.evaluate import evaluate
+from .modeling.model import DATASETS, Translator
+from .training.prefixes import cache_targets
+from .training.train import train
 
 
 def arguments():

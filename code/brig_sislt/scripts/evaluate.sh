@@ -11,5 +11,5 @@ case "$dataset" in
   *) echo "Unknown dataset" >&2; exit 2 ;;
 esac
 common=("$dataset" "$manifest" --backbone "$weights" --check-split test)
-python run.py eval-offline "${common[@]}" "$@"
-python run.py eval "${common[@]}" --chunk 15 --alpha "${thresholds[@]}" "$@"
+python -m brig_sislt.cli eval-offline "${common[@]}" "$@"
+python -m brig_sislt.cli eval "${common[@]}" --chunk 15 --alpha "${thresholds[@]}" "$@"

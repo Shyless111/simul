@@ -4,9 +4,9 @@ import pickle
 import numpy as np
 import pytest
 
-from data import check_split, manifest, read_video
-from extract_pose import extract
-from prepare import convert_pose, prepare
+from ..data.data import check_split, manifest, read_video
+from ..data.extract_pose import extract
+from ..data.prepare import convert_pose, prepare
 
 
 def test_unisign(tmp_path):

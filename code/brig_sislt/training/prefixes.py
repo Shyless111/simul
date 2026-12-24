@@ -3,10 +3,10 @@ import json
 
 import torch
 
-from brig import stable_lengths, stream
-from checkpoint import fingerprint
-from data import read_video
-from distributed import rank, synchronize, world
+from .brig import stable_lengths, stream
+from .checkpoint import fingerprint
+from ..data.data import read_video
+from .distributed import rank, synchronize, world
 
 
 @torch.no_grad()

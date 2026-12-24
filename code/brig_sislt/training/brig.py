@@ -2,7 +2,7 @@
 import torch
 from torch import nn
 
-from distributed import total
+from .distributed import total
 
 
 def read_policy(width):

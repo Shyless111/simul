@@ -3,8 +3,8 @@ import torch
 import torch.distributed as dist
 import torch.multiprocessing as mp
 
-from brig import policy_loss
-from distributed import step
+from ..training.brig import policy_loss
+from ..training.distributed import step
 
 
 def update(rank=None):

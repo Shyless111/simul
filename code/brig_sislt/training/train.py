@@ -4,10 +4,10 @@ import random
 
 import torch
 
-from brig import adaptation_loss, brier, policy_loss
-from checkpoint import fingerprint, resume, save
-from data import read_video
-from distributed import rank, step, synchronize, total, world
+from .brig import adaptation_loss, brier, policy_loss
+from .checkpoint import fingerprint, resume, save
+from ..data.data import read_video
+from .distributed import rank, step, synchronize, total, world
 
 
 @torch.no_grad()
