@@ -12,15 +12,1208 @@
   <script src="demos.js" defer></script>
   <script src="assets/hand-motion.js" defer fetchpriority="high"></script>
   <script src="showcase.js" defer></script>
+  <style>
+    #code { display:none; max-width:52rem; padding:1.5rem 0 4rem; color:#283650; }
+    #code:target, #code:has(:target) { display:block; }
+    #code:target ~ main, #code:has(:target) ~ main { display:none; }
+    #code nav { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:2rem; }
+    #code .repository { margin-left:auto; background:#203052; color:white; padding:.55rem 1rem; border-radius:2rem; text-decoration:none; }
+    #code h2, #code h3 { text-align:left; margin:1.8rem 0 .65rem; }
+    #code h2 { font-size:1.5rem; }
+    #code nav + h2 { font:700 2.5rem Georgia,serif; }
+    #code p { margin:.65rem 0; line-height:1.65; }
+    #code img { display:block; width:100%; margin:1.5rem auto; }
+    #code table { display:block; overflow:auto; border-collapse:collapse; }
+    #code th, #code td { padding:.6rem; border-bottom:1px solid #dce2ef; text-align:left; }
+    #code th { background:#f2f5fb; }
+    #code details { border-bottom:1px solid #dce2ef; }
+    #code summary { padding:.7rem 0; font: .9rem monospace; cursor:pointer; overflow-wrap:anywhere; }
+    #code pre { background:#f2f5fb; padding:1rem; overflow:auto; border-radius:.5rem; scroll-margin-top:4rem; }
+    #code pre:target { border-left:3px solid #405bdc; }
+    html:has(#code:target), html:has(#code :target) { scroll-behavior:auto; }
+  </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<section id="code" class="wrap" aria-label="Code and documentation" tabindex="-1">
+  <nav><a href="#main">← Project page</a><a href="#sources">Source files</a>
+  <a class="repository" href="https://anonymous.4open.science/r/simul-C07E/" rel="noreferrer">Repository ↗</a></nav>
+  <h2>BriG-SiSLT</h2>
+  <p>Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation</p>
+  <p><a href="#src-brig_sislt-scripts-train-sh">Training script</a> · <a href="#src-brig_sislt-scripts-evaluate-sh">Evaluation script</a></p>
+<h2>Overview</h2>
+<p>After translating “So you need to,” should the model emit <em>find</em> now or wait for the next sign? A premature word cannot be revised, and waiting costs time. <strong>BriG-SiSLT</strong> learns when additional frames are likely to improve the next prediction.</p>
+<p>During training, we compare the translator’s predictions given the observed frames and the full video. The reduction in Brier score measures the benefit of seeing the remaining frames. At inference, a small policy estimates that benefit from the current decoder state alone.</p>
+<p><img loading="lazy" src="assets/paper/framework.png" alt="BriG-SiSLT training framework showing offline translation, hybrid prefix adaptation and adaptive policy learning" /></p>
+<table>
+<thead>
+<tr>
+  <th>Stage</th>
+  <th>What the model learns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>I · <a href="#src-brig_sislt-modeling-model-py">Offline translation</a></td>
+  <td>Translate a complete sign video using a frozen pose encoder and a T5 language model.</td>
+</tr>
+<tr>
+  <td>II · <a href="#src-brig_sislt-training-prefixes-py">Hybrid prefix adaptation</a></td>
+  <td>Translate partial videos using both length-proportional targets and prefixes that agree with the offline teacher’s full translation.</td>
+</tr>
+<tr>
+  <td>III · <a href="#src-brig_sislt-training-brig-py">Adaptive policy learning</a></td>
+  <td>Freeze the adapted translator and train a two-layer MLP to predict when to <strong>READ</strong> another chunk or <strong>WRITE</strong> a token.</td>
+</tr>
+</tbody>
+</table>
+<h2>Streaming inference</h2>
+<p>The policy reads another 15-frame chunk when its READ score exceeds the threshold α. Otherwise, the translator can emit several tokens from the same frames. Raising α favors earlier output. The same checkpoint supports different latency settings.</p>
+<p><img loading="lazy" src="assets/paper/quality-latency.png" alt="BLEU versus Average Lagging on CSL-Daily, PHOENIX2014T and How2Sign" /></p>
+<p><em>Figure 3 from the paper. Each point on the BriG-SiSLT curve uses a different decision threshold. Higher BLEU and lower Average Lagging are preferable.</em></p>
+<h2>Getting started</h2>
+<p>Run the commands from <code>code/</code> with Python 3.10. Supply a Uni-Sign pose-only checkpoint as <code>pose.pt</code>. The translator loads the language model listed below unless you pass a local directory with <code>--lm</code>.</p>
+<table>
+<thead>
+<tr>
+  <th>Dataset</th>
+  <th>Language model</th>
+  <th style="text-align:right">FPS</th>
+  <th>α for low / high latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>CSL-Daily</td>
+  <td>mT5-base</td>
+  <td style="text-align:right">30</td>
+  <td>0.90 / 0.04</td>
+</tr>
+<tr>
+  <td>PHOENIX2014T</td>
+  <td>FLAN-T5-XL</td>
+  <td style="text-align:right">25</td>
+  <td>0.95 / 0.04</td>
+</tr>
+<tr>
+  <td>How2Sign</td>
+  <td>mT5-base</td>
+  <td style="text-align:right">24</td>
+  <td>0.90 / 0.05</td>
+</tr>
+</tbody>
+</table>
+<h3>Prepare the data</h3>
+<p>The <a href="#src-brig_sislt-data-prepare-py">converter</a> reads trusted Uni-Sign label and pose pickles. It writes one NumPy array per clip and a JSONL manifest containing the pose path and reference translation. The examples below use How2Sign.</p>
+<pre><code class="language-bash">python -m pip install -r requirements.txt
+python -m brig_sislt.data.prepare How2Sign train labels.train pose/train data/How2Sign --check-count
+python -m brig_sislt.data.prepare How2Sign test labels.test pose/test data/How2Sign --check-count
+</code></pre>
+<h3>Train and evaluate</h3>
+<pre><code class="language-bash">bash brig_sislt/scripts/train.sh How2Sign data/How2Sign/train.jsonl pose.pt
+bash brig_sislt/scripts/evaluate.sh How2Sign data/How2Sign/test.jsonl pose.pt
+</code></pre>
+<p>The <a href="#src-brig_sislt-training-train-py">training loop</a> saves checkpoints under <code>runs/How2Sign/</code>. The <a href="#src-brig_sislt-evaluation-evaluate-py">evaluator</a> writes predictions, emission times and metric summaries under <code>runs/How2Sign/evaluation/test/</code>. It reports BLEU-4 and ROUGE-L for both modes, plus token Average Lagging in milliseconds for streaming.</p>
+<h3>Translate one clip</h3>
+<p>Use the adapted translator and policy checkpoints with a pose array of shape <code>[frames, 133, 3]</code>. The <a href="#src-brig_sislt-evaluation-infer-py">inference script</a> prints the translation as each token appears.</p>
+<pre><code class="language-bash">python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05
+</code></pre>
+
+<h2 id="sources">Source files</h2>
+<details><summary>brig_sislt/__init__.py</summary><pre id="src-brig_sislt-__init__-py"><code>&quot;&quot;&quot;BriG-SiSLT research implementation.&quot;&quot;&quot;
+</code></pre></details>
+<details><summary>brig_sislt/cli.py</summary><pre id="src-brig_sislt-cli-py"><code>&quot;&quot;&quot;Run the three stages of BriG-SiSLT or evaluate a saved model.&quot;&quot;&quot;
+import argparse
+from pathlib import Path
+
+import torch
+import torch.distributed as dist
+
+from .training.brig import read_policy
+from .training.checkpoint import load
+from .data.data import check_split, manifest
+from .training.distributed import initialize, world
+from .evaluation.evaluate import evaluate
+from .modeling.model import DATASETS, Translator
+from .training.prefixes import cache_targets
+from .training.train import train
+
+
+def arguments():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(&quot;stage&quot;, choices=[&quot;offline&quot;, &quot;prefixes&quot;, &quot;adapt&quot;, &quot;policy&quot;, &quot;eval&quot;, &quot;eval-offline&quot;])
+    p.add_argument(&quot;dataset&quot;, choices=DATASETS)
+    p.add_argument(&quot;data&quot;, type=Path, help=&quot;JSONL manifest&quot;)
+    p.add_argument(&quot;--backbone&quot;, required=True, type=Path)
+    p.add_argument(&quot;--lm&quot;, help=&quot;Local language model and tokenizer&quot;)
+    p.add_argument(&quot;--out&quot;, type=Path, default=Path(&quot;runs&quot;))
+    p.add_argument(&quot;--device&quot;, default=&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+    p.add_argument(&quot;--epochs&quot;, type=int)
+    p.add_argument(&quot;--batch&quot;, type=int, default=32, help=&quot;Global batch size&quot;)
+    p.add_argument(&quot;--lr&quot;, type=float, default=1e-4)
+    p.add_argument(&quot;--weight-decay&quot;, type=float, default=1e-4)
+    p.add_argument(&quot;--alpha&quot;, type=float, nargs=&quot;+&quot;)
+    p.add_argument(&quot;--chunk&quot;, type=int, default=15)
+    p.add_argument(&quot;--seed&quot;, type=int, default=42)
+    p.add_argument(&quot;--check-split&quot;, choices=[&quot;train&quot;, &quot;dev&quot;, &quot;test&quot;])
+    p.add_argument(&quot;--resume&quot;, action=&quot;store_true&quot;)
+    args = p.parse_args()
+    if args.stage == &quot;eval&quot; and not args.alpha:
+        p.error(&quot;provide one or more --alpha thresholds&quot;)
+    if args.batch &lt; 1 or args.chunk &lt; 1 or (args.epochs is not None and args.epochs &lt; 1):
+        p.error(&quot;batch, chunk and epochs must be positive&quot;)
+    return args
+
+
+def execute(args):
+    rows = manifest(args.data)
+    if args.check_split:
+        check_split(args.dataset, args.check_split, len(rows))
+    if args.stage.startswith(&quot;eval&quot;) and world() &gt; 1:
+        raise ValueError(&quot;Run evaluation on one process&quot;)
+    torch.manual_seed(args.seed)
+    args.out = args.out / args.dataset
+    args.out.mkdir(parents=True, exist_ok=True)
+    model = Translator(args.dataset, args.backbone, args.lm)
+    if args.stage != &quot;offline&quot;:
+        name = &quot;adapt&quot; if args.stage in (&quot;policy&quot;, &quot;eval&quot;) else &quot;offline&quot;
+        model.load_state_dict(load(args.out / f&quot;{name}.pt&quot;))
+    policy = read_policy(model.width).to(args.device)
+    model.to(args.device)
+    if args.stage.startswith(&quot;eval&quot;):
+        if args.stage == &quot;eval&quot;:
+            policy.load_state_dict(load(args.out / &quot;policy.pt&quot;))
+        evaluate(args, model, policy, rows)
+        return
+    stable = {}
+    if args.stage in (&quot;prefixes&quot;, &quot;adapt&quot;):
+        stable = cache_targets(args, model, rows)
+        if args.stage == &quot;prefixes&quot;:
+            return
+    train(args, model, policy, rows, stable)
+
+
+def main():
+    args = arguments()
+    args.device = initialize(args.device)
+    try:
+        execute(args)
+    finally:
+        if dist.is_initialized():
+            dist.destroy_process_group()
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details>
+<details><summary>brig_sislt/data/__init__.py</summary><pre id="src-brig_sislt-data-__init__-py"><code>from .data import SPLITS, check_split, manifest, read_video
+
+__all__ = [&quot;SPLITS&quot;, &quot;check_split&quot;, &quot;manifest&quot;, &quot;read_video&quot;]
+</code></pre></details>
+<details><summary>brig_sislt/data/data.py</summary><pre id="src-brig_sislt-data-data-py"><code>&quot;&quot;&quot;Input validation and split accounting for single-signer pose sequences.&quot;&quot;&quot;
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+# Train / development / test counts from Section 6.1.
+SPLITS = {
+    &quot;CSL-Daily&quot;: (18401, 1077, 1176),
+    &quot;PHOENIX2014T&quot;: (7096, 519, 642),
+    &quot;How2Sign&quot;: (31128, 1741, 2322),
+}
+
+
+def check_split(dataset, split, count):
+    expected = SPLITS[dataset][(&quot;train&quot;, &quot;dev&quot;, &quot;test&quot;).index(split)]
+    if count != expected:
+        raise ValueError(f&quot;{dataset} {split}: expected {expected} records, found {count}. &quot;
+                         &quot;Check the source split and clip boundaries before benchmarking.&quot;)
+
+
+def manifest(path):
+    rows, seen = [], set()
+    for number, line in enumerate(Path(path).read_text(encoding=&quot;utf8&quot;).splitlines(), 1):
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        key = row.get(&quot;id&quot;, row[&quot;pose&quot;])
+        if not key or key in seen or not row[&quot;text&quot;].strip():
+            raise ValueError(f&quot;Missing text or invalid/duplicate ID on line {number}&quot;)
+        seen.add(key)
+        rows.append(dict(row, id=key))
+    if not rows:
+        raise ValueError(&quot;Empty manifest&quot;)
+    return rows
+
+
+def read_video(path, device=&quot;cpu&quot;):
+    pose = np.load(path, allow_pickle=False)
+    if pose.ndim != 3 or pose.shape[1:] != (133, 3) or not len(pose) or not np.isfinite(pose).all():
+        raise ValueError(f&quot;{path}: expected finite [frames, 133, 3] keypoints&quot;)
+    return torch.as_tensor(pose, device=device, dtype=torch.float32)
+</code></pre></details>
+<details><summary>brig_sislt/data/extract_pose.py</summary><pre id="src-brig_sislt-data-extract_pose-py"><code>&quot;&quot;&quot;Extract a single signer&#x27;s 133 keypoints from an MP4 or ordered PNG frames.&quot;&quot;&quot;
+import argparse
+from pathlib import Path
+
+import numpy as np
+
+
+def frames(source):
+    import cv2
+    if source.is_dir():
+        for path in sorted(source.glob(&quot;*.png&quot;)):
+            image = cv2.imread(str(path))
+            if image is None:
+                raise ValueError(f&quot;Cannot read {path}&quot;)
+            yield image
+    else:
+        reader = cv2.VideoCapture(str(source))
+        try:
+            while True:
+                ok, image = reader.read()
+                if not ok:
+                    break
+                yield image
+        finally:
+            reader.release()
+
+
+def extract(images, estimator):
+    poses = []
+    for frame in images:
+        xy, score = estimator(frame)
+        if len(xy) == 0:
+            poses.append(np.zeros((133, 3), dtype=np.float32))
+            continue
+        person = score.mean(axis=-1).argmax()
+        coords = xy[person] / np.array(frame.shape[1::-1])
+        poses.append(np.column_stack((coords, score[person])))
+    if not poses:
+        raise ValueError(&quot;No readable frames&quot;)
+    return np.stack(poses).astype(np.float32)
+
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;source&quot;, type=Path)
+    parser.add_argument(&quot;output&quot;, type=Path)
+    parser.add_argument(&quot;--device&quot;, default=&quot;cpu&quot;)
+    args = parser.parse_args()
+    from rtmlib import Wholebody
+    estimator = Wholebody(mode=&quot;lightweight&quot;, backend=&quot;onnxruntime&quot;, device=args.device)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    np.save(args.output, extract(frames(args.source), estimator), allow_pickle=False)
+</code></pre></details>
+<details><summary>brig_sislt/data/prepare.py</summary><pre id="src-brig_sislt-data-prepare-py"><code>&quot;&quot;&quot;Convert trusted Uni-Sign labels and pose pickles to portable NumPy files.&quot;&quot;&quot;
+import argparse
+import gzip
+import json
+import pickle
+from pathlib import Path
+
+import numpy as np
+
+from .data import SPLITS, check_split
+
+
+def convert_pose(record):
+    xy, score = map(np.asarray, (record[&quot;keypoints&quot;], record[&quot;scores&quot;]))
+    t = len(xy)
+    if xy.shape == (t, 1, 133, 2):
+        xy = xy[:, 0]
+    if score.shape == (t, 1, 133):
+        score = score[:, 0]
+    if xy.shape != (t, 133, 2) or score.shape != (t, 133):
+        raise ValueError(&quot;Expected one 133-joint signer per frame&quot;)
+    start, end = record.get(&quot;start&quot;, 0), record.get(&quot;end&quot;, t)
+    if not 0 &lt;= start &lt; end &lt;= t:
+        raise ValueError(&quot;Invalid start/end frame indices&quot;)
+    pose = np.concatenate((xy, score[..., None]), -1)[start:end].astype(np.float32)
+    if not np.isfinite(pose).all():
+        raise ValueError(&quot;Non-finite coordinates or confidence&quot;)
+    return pose
+
+
+def prepare(labels, poses, output, dataset, split, strict=False):
+    with gzip.open(labels, &quot;rb&quot;) as f:
+        rows = pickle.load(f)
+    if strict:
+        check_split(dataset, split, len(rows))
+    dest = output / split
+    dest.mkdir(parents=True, exist_ok=True)
+    path = output / f&quot;{split}.jsonl&quot;
+    temp = path.with_suffix(&quot;.tmp&quot;)
+    with temp.open(&quot;w&quot;, encoding=&quot;utf8&quot;) as f:
+        for i, (key, row) in enumerate(rows.items()):
+            source = poses / Path(row[&quot;video_path&quot;]).with_suffix(&quot;.pkl&quot;)
+            if not row[&quot;text&quot;].strip():
+                raise ValueError(f&quot;Missing reference for {key}&quot;)
+            with source.open(&quot;rb&quot;) as handle:
+                pose = convert_pose(pickle.load(handle))
+            target = dest / f&quot;{i:06}.npy&quot;
+            np.save(target, pose, allow_pickle=False)
+            item = dict(id=str(key), pose=target.relative_to(output).as_posix(),
+                        text=row[&quot;text&quot;], frames=len(pose))
+            print(json.dumps(item, ensure_ascii=False), file=f)
+    temp.replace(path)
+    print(f&quot;{dataset} {split}: {len(rows)} examples saved in {path}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(&quot;dataset&quot;, choices=SPLITS)
+    p.add_argument(&quot;split&quot;, choices=[&quot;train&quot;, &quot;dev&quot;, &quot;test&quot;])
+    p.add_argument(&quot;labels&quot;, type=Path)
+    p.add_argument(&quot;poses&quot;, type=Path)
+    p.add_argument(&quot;output&quot;, type=Path)
+    p.add_argument(&quot;--check-count&quot;, dest=&quot;strict&quot;, action=&quot;store_true&quot;)
+    prepare(**vars(p.parse_args()))
+</code></pre></details>
+<details><summary>brig_sislt/evaluation/__init__.py</summary><pre id="src-brig_sislt-evaluation-__init__-py"><code>&quot;&quot;&quot;Evaluation entry points for saved model predictions.&quot;&quot;&quot;
+</code></pre></details>
+<details><summary>brig_sislt/evaluation/evaluate.py</summary><pre id="src-brig_sislt-evaluation-evaluate-py"><code>&quot;&quot;&quot;Offline and streaming evaluation, including replayable emission traces.&quot;&quot;&quot;
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from sacrebleu.metrics import BLEU
+
+from ..training.brig import lag_ms, stream
+from ..data.data import read_video
+from ..modeling.model import DATASETS
+
+
+def rouge_l(hyp, ref):
+    # LCS F1 over tokenized sentences.
+    previous = [0] * (len(ref) + 1)
+    for word in hyp:
+        row = [0]
+        for j, other in enumerate(ref):
+            row.append(previous[j] + 1 if word == other else max(previous[j + 1], row[-1]))
+        previous = row
+    return 200 * previous[-1] / max(1, len(hyp) + len(ref))
+
+
+def score(records):
+    first = records[0]
+    metric = BLEU(tokenize=&quot;zh&quot; if first[&quot;dataset&quot;] == &quot;CSL-Daily&quot; else &quot;13a&quot;)
+    refs, hyps, lag, rouge = [], [], [], []
+    for row in records:
+        if any(row[k] != first[k] for k in (&quot;dataset&quot;, &quot;alpha&quot;, &quot;chunk&quot;)):
+            raise ValueError(&quot;Mixed evaluation settings in one trace&quot;)
+        refs.append(row[&quot;reference&quot;])
+        hyps.append(row[&quot;translation&quot;])
+        if first[&quot;alpha&quot;] is not None:
+            lag.append(lag_ms(row[&quot;positions&quot;], row[&quot;frames&quot;], DATASETS[row[&quot;dataset&quot;]][2]))
+        rouge.append(rouge_l(metric.tokenizer(hyps[-1]).split(), metric.tokenizer(refs[-1]).split()))
+    return dict(dataset=first[&quot;dataset&quot;], alpha=first[&quot;alpha&quot;], chunk=first[&quot;chunk&quot;],
+                samples=len(records), bleu4=metric.corpus_score(hyps, [refs]).score,
+                rouge_l=float(np.mean(rouge)), al_ms=float(np.mean(lag)) if lag else None)
+
+
+def translate(model, policy, video, dataset, alpha, chunk):
+    fps = DATASETS[dataset][2]
+    ids, positions = stream(model, policy, video, alpha if alpha is not None else 0,
+                            chunk if alpha is not None else len(video))
+    text = model.tokenizer.decode(ids, skip_special_tokens=True)
+    return dict(dataset=dataset, alpha=alpha, chunk=chunk if alpha is not None else None,
+                frames=len(video), translation=text, tokens=ids, positions=positions,
+                times_s=[t / fps for t in positions])
+
+
+def evaluate(args, model, policy, rows):
+    model.eval()
+    policy.eval()
+    folder = args.out / &quot;evaluation&quot; / args.data.stem
+    folder.mkdir(parents=True, exist_ok=True)
+    for alpha in args.alpha if args.stage == &quot;eval&quot; else [None]:
+        name = f&quot;chunk{args.chunk}-alpha{alpha}&quot; if alpha is not None else &quot;offline&quot;
+        path = folder / f&quot;{name}.jsonl&quot;
+        records = []
+        with path.with_suffix(&quot;.tmp&quot;).open(&quot;w&quot;, encoding=&quot;utf8&quot;) as f:
+            for row in rows:
+                video = read_video(args.data.parent / row[&quot;pose&quot;], args.device)
+                trace = translate(model, policy, video, args.dataset, alpha, args.chunk)
+                trace.update(id=row[&quot;id&quot;], reference=row[&quot;text&quot;])
+                print(json.dumps(trace, ensure_ascii=False), file=f)
+                records.append(trace)
+        path.with_suffix(&quot;.tmp&quot;).replace(path)
+        summary = json.dumps(score(records))
+        path.with_suffix(&quot;.json&quot;).write_text(summary + &quot;\n&quot;)
+        print(summary, flush=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    p = argparse.ArgumentParser(description=&quot;Recompute metrics from a saved JSONL trace.&quot;)
+    p.add_argument(&quot;trace&quot;, type=Path)
+    rows = [json.loads(line) for line in p.parse_args().trace.read_text().splitlines()]
+    print(json.dumps(score(rows)))
+</code></pre></details>
+<details><summary>brig_sislt/evaluation/infer.py</summary><pre id="src-brig_sislt-evaluation-infer-py"><code>&quot;&quot;&quot;Translate one pose sequence without a reference or dataset manifest.&quot;&quot;&quot;
+import argparse
+from pathlib import Path
+
+import torch
+
+from ..training.brig import read_policy
+from ..training.checkpoint import load
+from ..data.data import read_video
+from .evaluate import translate
+from ..modeling.model import DATASETS, Translator
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(&quot;dataset&quot;, choices=DATASETS)
+    p.add_argument(&quot;pose&quot;, type=Path)
+    p.add_argument(&quot;--backbone&quot;, type=Path, required=True)
+    p.add_argument(&quot;--lm&quot;)
+    p.add_argument(&quot;--out&quot;, type=Path, default=Path(&quot;runs&quot;))
+    p.add_argument(&quot;--device&quot;, default=&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+    p.add_argument(&quot;--alpha&quot;, type=float, required=True)
+    p.add_argument(&quot;--chunk&quot;, type=int, default=15)
+    args = p.parse_args()
+    path = args.out / args.dataset
+    model = Translator(args.dataset, args.backbone, args.lm)
+    model.load_state_dict(load(path / &quot;adapt.pt&quot;))
+    policy = read_policy(model.width)
+    policy.load_state_dict(load(path / &quot;policy.pt&quot;))
+    model.to(args.device).eval()
+    policy.to(args.device).eval()
+    video = read_video(args.pose, args.device)
+    trace = translate(model, policy, video, args.dataset, args.alpha, args.chunk)
+    for i, t in enumerate(trace[&quot;times_s&quot;], 1):
+        text = model.tokenizer.decode(trace[&quot;tokens&quot;][:i], skip_special_tokens=True)
+        print(f&quot;{t:.3f}s  {text}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></details>
+<details><summary>brig_sislt/modeling/__init__.py</summary><pre id="src-brig_sislt-modeling-__init__-py"><code>from .model import DATASETS, PoseEncoder, Translator
+
+__all__ = [&quot;DATASETS&quot;, &quot;PoseEncoder&quot;, &quot;Translator&quot;]
+</code></pre></details>
+<details><summary>brig_sislt/modeling/model.py</summary><pre id="src-brig_sislt-modeling-model-py"><code>&quot;&quot;&quot;Pose-only Uni-Sign front end and T5 translator.&quot;&quot;&quot;
+import torch
+from torch import nn
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+from .stgcn_layers import adjacency, get_stgcn_chain
+
+
+# Language model, prompt language, frames per second
+DATASETS = {
+    &quot;CSL-Daily&quot;: (&quot;google/mt5-base&quot;, &quot;Chinese&quot;, 30),
+    &quot;PHOENIX2014T&quot;: (&quot;google/flan-t5-xl&quot;, &quot;German&quot;, 25),
+    &quot;How2Sign&quot;: (&quot;google/mt5-base&quot;, &quot;English&quot;, 24),
+}
+
+
+def normalize(pose):
+    &quot;&quot;&quot;Normalize only the observed COCO-WholeBody frames.&quot;&quot;&quot;
+    body = pose[:, [0, *range(3, 11)]]
+    valid = body[body[..., 2] &gt; 0.3][:, :2]
+    if len(valid) &lt; 4:
+        center, scale = 0, 0
+    else:
+        lo, hi = valid.amin(0), valid.amax(0)
+        center, scale = (hi + lo) / 2, (hi - lo).max()
+    parts = dict(body=body, left=pose[:, 91:112], right=pose[:, 112:133],
+                 face_all=pose[:, [*range(23, 40, 2), *range(83, 91), 53]])
+    for name, part in parts.items():
+        xy = part[..., :2]
+        if name == &quot;body&quot;:
+            xy = 2 * (xy - center)
+        else:
+            anchor = -1 if name == &quot;face_all&quot; else 0
+            xy = xy - xy[:, anchor].unsqueeze(1)
+        if scale &gt; 0:
+            x = torch.cat((xy / scale, part[..., 2:]), -1).clamp(-1, 1)
+            parts[name] = x.masked_fill(part[..., 2:] &lt;= 0.3, 0)
+        else:
+            parts[name] = torch.zeros_like(part)
+    return parts
+
+
+class PoseEncoder(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.proj_linear = nn.ModuleDict()
+        self.gcn_modules = nn.ModuleDict()
+        self.fusion_gcn_modules = nn.ModuleDict()
+        for part in (&quot;body&quot;, &quot;left&quot;, &quot;right&quot;, &quot;face_all&quot;):
+            a = adjacency(part)
+            self.proj_linear[part] = nn.Linear(3, 64)
+            self.gcn_modules[part], dim = get_stgcn_chain(64, &quot;spatial&quot;, (1, len(a)), a, True)
+            self.fusion_gcn_modules[part], _ = get_stgcn_chain(dim, &quot;temporal&quot;, (5, len(a)), a, True)
+        for modules in (self.proj_linear, self.gcn_modules, self.fusion_gcn_modules):
+            modules[&quot;left&quot;] = modules[&quot;right&quot;]
+        self.part_para = nn.Parameter(torch.zeros(1024))
+        self.pose_proj = nn.Linear(1024, 768)
+
+    def forward(self, pose):
+        parts = []
+        anchors = {&quot;left&quot;: -2, &quot;right&quot;: -1, &quot;face_all&quot;: 0}
+        for name, x in normalize(pose).items():
+            x = self.proj_linear[name](x).permute(2, 0, 1).unsqueeze(0)
+            x = self.gcn_modules[name](x)
+            if name == &quot;body&quot;:
+                body = x
+            else:
+                x = x + body[..., anchors[name]].unsqueeze(-1)
+            x = self.fusion_gcn_modules[name](x)
+            parts.append(x.mean(-1).transpose(1, 2))
+        return self.pose_proj(torch.cat(parts, -1) + self.part_para)
+
+
+class Translator(nn.Module):
+    def __init__(self, dataset, backbone, lm=None):
+        super().__init__()
+        name, language, _ = DATASETS[dataset]
+        self.pose = PoseEncoder()
+        state = torch.load(backbone, map_location=&quot;cpu&quot;, weights_only=True)
+        state = state.get(&quot;model&quot;, state)
+        self.pose.load_state_dict({k: state[k] for k in self.pose.state_dict()})
+        self.pose.requires_grad_(False).eval()
+        self.tokenizer = AutoTokenizer.from_pretrained(lm or name, use_fast=False, legacy=False)
+        self.lm = AutoModelForSeq2SeqLM.from_pretrained(lm or name)
+        self.width = self.lm.config.d_model
+        self.bridge = nn.Identity() if self.width == 768 else nn.Linear(768, self.width)
+        self.eos = self.lm.config.eos_token_id
+        prompt = self.tokenizer(f&quot;Translate sign language video to {language}: &quot;, return_tensors=&quot;pt&quot;)
+        self.register_buffer(&quot;prompt&quot;, prompt.input_ids, persistent=False)
+
+    def ids(self, tokens):
+        return torch.tensor([tokens], dtype=torch.long, device=self.prompt.device)
+
+    def encode(self, video):
+        prompt = self.lm.get_input_embeddings()(self.prompt)
+        visual = self.bridge(self.pose(video))
+        return self.lm.get_encoder()(inputs_embeds=torch.cat((prompt, visual), 1))
+
+    def decode(self, memory, history):
+        ids = self.ids([self.lm.config.decoder_start_token_id, *history])
+        return self.lm(encoder_outputs=memory, decoder_input_ids=ids,
+                       output_hidden_states=True, use_cache=False)
+
+    def predict(self, memory, history):
+        out = self.decode(memory, history)
+        return out.logits[0, -1].argmax().item(), out.decoder_hidden_states[-1][0, -1]
+
+    def loss(self, memory, tokens):
+        if not tokens:
+            return memory.last_hidden_state.new_zeros(())
+        return self.lm(encoder_outputs=memory, labels=self.ids(tokens), use_cache=False).loss
+</code></pre></details>
+<details><summary>brig_sislt/modeling/stgcn_layers/__init__.py</summary><pre id="src-brig_sislt-modeling-stgcn_layers-__init__-py"><code>from .gcn_utils import adjacency
+from .stgcn_block import get_stgcn_chain
+</code></pre></details>
+<details><summary>brig_sislt/modeling/stgcn_layers/gcn_utils.py</summary><pre id="src-brig_sislt-modeling-stgcn_layers-gcn_utils-py"><code>&quot;&quot;&quot;Uni-Sign one-hop distance partitions for the four pose streams.&quot;&quot;&quot;
+import torch
+
+
+def adjacency(part):
+    if part in (&quot;left&quot;, &quot;right&quot;):
+        size = 21
+        edges = [(i - 1 if i % 4 != 1 else 0, i) for i in range(1, size)]
+    elif part == &quot;body&quot;:
+        size = 9
+        edges = [(0, i) for i in range(1, 5)] + [(i - 2, i) for i in range(5, 9)]
+    elif part == &quot;face_all&quot;:
+        size = 18
+        edges = [(i, i + 1) for i in range(16) if i != 8]
+        edges += [(16, 9)] + [(17, i) for i in range(17)]
+    else:
+        raise ValueError(part)
+    neighbors = torch.zeros(size, size)
+    for i, j in edges:
+        neighbors[i, j] = neighbors[j, i] = 1
+    return torch.stack((torch.eye(size), neighbors)) / (1 + neighbors.sum(0))
+</code></pre></details>
+<details><summary>brig_sislt/modeling/stgcn_layers/stgcn_block.py</summary><pre id="src-brig_sislt-modeling-stgcn_layers-stgcn_block-py"><code>import torch
+import torch.nn as nn
+
+class GCN_unit(nn.Module):
+    def __init__(
+        self,
+        in_channels,
+        out_channels,
+        kernel_size,
+        A,
+        adaptive=True,
+        t_kernel_size=1,
+        t_stride=1,
+        t_padding=0,
+        t_dilation=1,
+        bias=True,
+    ):
+        super().__init__()
+        self.kernel_size = kernel_size
+        assert A.size(0) == self.kernel_size
+        self.conv = nn.Conv2d(
+            in_channels,
+            out_channels * kernel_size,
+            kernel_size=(t_kernel_size, 1),
+            padding=(t_padding, 0),
+            stride=(t_stride, 1),
+            dilation=(t_dilation, 1),
+            bias=bias,
+        )
+        self.adaptive = adaptive
+        if self.adaptive:
+            self.A = nn.Parameter(A.clone())
+        else:
+            self.register_buffer(&#x27;A&#x27;, A)
+        self.bn = nn.BatchNorm2d(out_channels)
+        self.relu = nn.ReLU(inplace=True)
+
+    def forward(self, x, len_x):
+        x = self.conv(x)
+
+        n, kc, t, v = x.size()
+        x = x.view(n, self.kernel_size, kc // self.kernel_size, t, v)
+        x = torch.einsum(&#x27;nkctv,kvw-&gt;nctw&#x27;, (x, self.A)).contiguous()
+        y = self.bn(x)
+        y = self.relu(y)
+        return y
+
+class STGCN_block(nn.Module):
+    def __init__(
+        self,
+        in_channels,
+        out_channels,
+        kernel_size,
+        A,
+        adaptive=True,
+        stride=1,
+        dropout=0,
+        residual=True,
+    ):
+        super().__init__()
+
+        assert len(kernel_size) == 2
+        assert kernel_size[0] % 2 == 1
+        padding = ((kernel_size[0] - 1) // 2, 0)
+        self.gcn = GCN_unit(
+            in_channels,
+            out_channels,
+            kernel_size[1],
+            A,
+            adaptive=adaptive,
+        )
+        if kernel_size[0] &gt; 1:
+            self.tcn = nn.Sequential(
+                nn.Conv2d(
+                    out_channels,
+                    out_channels,
+                    (kernel_size[0], 1),
+                    (stride, 1),
+                    padding,
+                ),
+                nn.BatchNorm2d(out_channels),
+                nn.Dropout(dropout, inplace=True),
+            )
+        else:
+            self.tcn = nn.Identity()
+
+        if not residual:
+            self.residual = lambda x: 0
+
+        elif (in_channels == out_channels) and (stride == 1):
+            self.residual = lambda x: x
+
+        else:
+            self.residual = nn.Sequential(
+                nn.Conv2d(in_channels, out_channels, kernel_size=1, stride=(stride, 1)),
+                nn.BatchNorm2d(out_channels),
+            )
+
+        self.relu = nn.ReLU(inplace=True)
+
+    def forward(self, x, len_x=None):
+        res = self.residual(x)
+        x = self.gcn(x, len_x)
+        x = self.tcn(x) + res
+        return self.relu(x)
+
+class STGCNChain(nn.Sequential):
+    def __init__(self, in_dim, block_args, kernel_size, A, adaptive):
+        super(STGCNChain, self).__init__()
+        last_dim = in_dim
+        for i, [channel, depth] in enumerate(block_args):
+            for j in range(depth):
+                self.add_module(f&#x27;layer{i}_{j}&#x27;, STGCN_block(last_dim, channel, kernel_size, A.clone(), adaptive))
+                last_dim = channel
+
+def get_stgcn_chain(in_dim, level, kernel_size, A, adaptive):
+    if level == &#x27;spatial&#x27;:
+        block_args = [[64,1], [128,1], [256,1]]
+    elif level == &#x27;temporal&#x27;:
+        block_args = [[256,3]]
+    else:
+        raise NotImplementedError
+    return STGCNChain(in_dim, block_args, kernel_size, A, adaptive), block_args[-1][0]</code></pre></details>
+<details><summary>brig_sislt/scripts/evaluate.sh</summary><pre id="src-brig_sislt-scripts-evaluate-sh"><code>#!/usr/bin/env bash
+set -euo pipefail
+dataset=${1:?Provide dataset, test manifest and pose checkpoint}
+manifest=${2:?Missing test manifest}
+weights=${3:?Missing pose checkpoint}
+shift 3
+case &quot;$dataset&quot; in
+  CSL-Daily)    thresholds=(0.90 0.04) ;;
+  PHOENIX2014T) thresholds=(0.95 0.04) ;;
+  How2Sign)     thresholds=(0.90 0.05) ;;
+  *) echo &quot;Unknown dataset&quot; &gt;&amp;2; exit 2 ;;
+esac
+common=(&quot;$dataset&quot; &quot;$manifest&quot; --backbone &quot;$weights&quot; --check-split test)
+python -m brig_sislt.cli eval-offline &quot;${common[@]}&quot; &quot;$@&quot;
+python -m brig_sislt.cli eval &quot;${common[@]}&quot; --chunk 15 --alpha &quot;${thresholds[@]}&quot; &quot;$@&quot;
+</code></pre></details>
+<details><summary>brig_sislt/scripts/train.sh</summary><pre id="src-brig_sislt-scripts-train-sh"><code>#!/usr/bin/env bash
+set -euo pipefail
+dataset=${1:?Provide dataset, training manifest and pose checkpoint}
+manifest=${2:?Missing training manifest}
+weights=${3:?Missing pose checkpoint}
+shift 3
+launcher=(python)
+if (( ${NPROC_PER_NODE:-1} &gt; 1 )); then
+  launcher=(python -m torch.distributed.run --standalone --nproc-per-node &quot;$NPROC_PER_NODE&quot;)
+fi
+for stage in offline prefixes adapt policy; do
+  &quot;${launcher[@]}&quot; -m brig_sislt.cli &quot;$stage&quot; &quot;$dataset&quot; &quot;$manifest&quot; --backbone &quot;$weights&quot; &quot;$@&quot;
+done
+</code></pre></details>
+<details><summary>brig_sislt/tests/__init__.py</summary><pre id="src-brig_sislt-tests-__init__-py"><code>&quot;&quot;&quot;Tests for the public BriG-SiSLT implementation.&quot;&quot;&quot;
+</code></pre></details>
+<details><summary>brig_sislt/tests/test_brig.py</summary><pre id="src-brig_sislt-tests-test_brig-py"><code>&quot;&quot;&quot;Code-level checks for the policy and streaming state transitions.&quot;&quot;&quot;
+import pytest
+import torch
+
+from ..training.brig import adaptation_loss, brier, lag_ms, policy_loss, stable_lengths, stream
+
+
+def test_brier_signed_gain():
+    p = torch.tensor([[.4, .5, .1], [.4, .3, .3]])
+    b = brier(p.log(), torch.tensor([0, 0]))
+    assert (b[0] - b[1]).item() == pytest.approx(.08)
+    scores = torch.tensor([.5, .5], requires_grad=True)
+    policy_loss(scores, b - b.flip(0)).backward()
+    assert scores.grad[0] &lt; 0 &lt; scores.grad[1]
+    assert policy_loss(scores, torch.zeros(2)).item() == pytest.approx(.0125)
+
+
+def test_prefixes():
+    matches = torch.tensor([[1, 0, 1], [0, 1, 1], [1, 1, 1]])
+    assert stable_lengths(matches).tolist() == [1, 1, 3]
+    assert adaptation_loss(1., 2., 4.) == 2.25
+
+
+def test_stream():
+    class Stub:
+        eos = 0
+
+        def encode(self, video):
+            return len(video)
+
+        def predict(self, t, tokens):
+            # First wait, then write twice at equality, then encounter early EOS.
+            return {(15, 0): (9, .8), (30, 0): (3, .5), (30, 1): (4, .5),
+                    (30, 2): (0, .1), (32, 2): (5, .9), (32, 3): (0, .9)}[t, len(tokens)]
+
+    tokens, positions = stream(Stub(), torch.tensor, range(32), .5)
+    assert tokens == [3, 4, 5] and positions == [30, 30, 32]
+    assert lag_ms([15, 30, 30], 30, 25) == 700
+</code></pre></details>
+<details><summary>brig_sislt/tests/test_data.py</summary><pre id="src-brig_sislt-tests-test_data-py"><code>import gzip
+import pickle
+
+import numpy as np
+import pytest
+
+from ..data.data import check_split, manifest, read_video
+from ..data.extract_pose import extract
+from ..data.prepare import convert_pose, prepare
+
+
+def test_unisign(tmp_path):
+    labels = tmp_path / &quot;labels.test&quot;
+    with gzip.open(labels, &quot;wb&quot;) as f:
+        pickle.dump({&quot;key&quot;: {&quot;video_path&quot;: &quot;clip.mp4&quot;, &quot;text&quot;: &quot;示例&quot;}}, f)
+    pose = dict(keypoints=np.ones((6, 1, 133, 2)), scores=np.ones((6, 1, 133)),
+                start=1, end=4)
+    with (tmp_path / &quot;clip.pkl&quot;).open(&quot;wb&quot;) as f:
+        pickle.dump(pose, f)
+    prepare(labels, tmp_path, tmp_path, &quot;CSL-Daily&quot;, &quot;test&quot;)
+    row, = manifest(tmp_path / &quot;test.jsonl&quot;)
+    assert row[&quot;text&quot;] == &quot;示例&quot; and row[&quot;frames&quot;] == 3
+    assert tuple(read_video(tmp_path / row[&quot;pose&quot;]).shape) == (3, 133, 3)
+    with pytest.raises(ValueError):
+        convert_pose(dict(pose, end=9))
+
+
+def test_split():
+    check_split(&quot;How2Sign&quot;, &quot;test&quot;, 2322)
+    with pytest.raises(ValueError):
+        check_split(&quot;How2Sign&quot;, &quot;test&quot;, 2323)
+
+
+def test_extraction():
+    outputs = iter([(np.empty((0, 133, 2)), np.empty((0, 133))),
+                    (np.ones((2, 133, 2)), np.array([[.1]*133, [.8]*133]))])
+    pose = extract([np.zeros((10, 20, 3))]*2, lambda _: next(outputs))
+    assert np.all(pose[0] == 0)
+    assert pose[1, 0] == pytest.approx([.05, .1, .8])
+</code></pre></details>
+<details><summary>brig_sislt/tests/test_distributed.py</summary><pre id="src-brig_sislt-tests-test_distributed-py"><code>&quot;&quot;&quot;Compare one synchronous update to the single-process objective.&quot;&quot;&quot;
+import torch
+import torch.distributed as dist
+import torch.multiprocessing as mp
+
+from ..training.brig import policy_loss
+from ..training.distributed import step
+
+
+def update(rank=None):
+    p = torch.nn.Parameter(torch.tensor(0.3))
+    opt = torch.optim.SGD([p], lr=0.1)
+    gains = torch.tensor([.3, -.1, .7, .15, -.4])
+    features = torch.arange(5.)
+    if rank is not None:
+        gains, features = gains[rank::2], features[rank::2]
+    policy_loss((features * p).sigmoid(), gains).backward()
+    step(opt)
+    return p.detach()
+
+
+def worker(rank, url, expected):
+    dist.init_process_group(&quot;gloo&quot;, init_method=url, rank=rank, world_size=2)
+    try:
+        torch.testing.assert_close(update(rank), expected)
+    finally:
+        dist.destroy_process_group()
+
+
+def test_global_normalization(tmp_path):
+    mp.spawn(worker, args=((tmp_path / &quot;sync&quot;).as_uri(), update()), nprocs=2)
+</code></pre></details>
+<details><summary>brig_sislt/training/__init__.py</summary><pre id="src-brig_sislt-training-__init__-py"><code>from .brig import brier, lag_ms, policy_loss, read_policy, stream
+
+__all__ = [&quot;brier&quot;, &quot;lag_ms&quot;, &quot;policy_loss&quot;, &quot;read_policy&quot;, &quot;stream&quot;]
+</code></pre></details>
+<details><summary>brig_sislt/training/brig.py</summary><pre id="src-brig_sislt-training-brig-py"><code>&quot;&quot;&quot;BriG-SiSLT objectives and streaming decisions. Token histories exclude EOS.&quot;&quot;&quot;
+import torch
+from torch import nn
+
+from .distributed import total
+
+
+def read_policy(width):
+    return nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 128), nn.GELU(),
+                         nn.Linear(128, 1), nn.Sigmoid())
+
+
+def brier(logits, labels):
+    &quot;&quot;&quot;Eq. 4 without materializing a one-hot vocabulary tensor.&quot;&quot;&quot;
+    p = logits.float().softmax(-1)
+    correct = p.gather(-1, labels.unsqueeze(-1)).squeeze(-1)
+    return 1 + p.square().sum(-1) - 2 * correct
+
+
+def policy_loss(scores, gain):
+    &quot;&quot;&quot;Eq. 8 over the concatenated, unpadded target positions of a batch.&quot;&quot;&quot;
+    gain = gain.detach()
+    count, summed = total(torch.stack((gain.new_tensor(gain.numel()), gain.sum())))
+    centered = gain - summed / count
+    variance = total(centered.square().sum()) / count
+    normalized = centered / (variance + 1e-5).sqrt()
+    return (0.05 * scores.square() - scores * normalized).sum() / count
+
+
+def stable_lengths(matches):
+    &quot;&quot;&quot;Eq. 9. Each row compares teacher predictions to its full greedy output.
+
+    Forcing the full hypothesis is equivalent to greedy decoding up to the
+    first disagreement. Everything beyond that disagreement is discarded.
+    &quot;&quot;&quot;
+    lcp = matches.long().cumprod(-1).sum(-1)
+    return lcp.cummax(0).values
+
+
+def adaptation_loss(full, direct, stable):
+    return full + 0.5 * (0.75 * direct + 0.25 * stable)
+
+
+@torch.no_grad()
+def stream(model, policy, video, alpha, chunk=15, limit=256):
+    &quot;&quot;&quot;Algorithm 1. Re-encode only when new frames arrive.&quot;&quot;&quot;
+    if not 0 &lt;= alpha &lt;= 1 or chunk &lt; 1 or not len(video):
+        raise ValueError(&quot;Expected a nonempty video, positive chunk and alpha in [0,1]&quot;)
+    n = len(video)
+    t = min(chunk, n)
+    tokens, positions = [], []
+    memory = model.encode(video[:t])
+    while len(tokens) &lt; limit:
+        token, state = model.predict(memory, tokens)
+        if t &lt; n and (token == model.eos or policy(state).item() &gt; alpha):
+            t = min(n, t + chunk)
+            memory = model.encode(video[:t])
+        elif token == model.eos:
+            return tokens, positions
+        else:
+            tokens.append(token)
+            positions.append(t)
+    raise RuntimeError(&quot;Token limit reached before EOS&quot;)
+
+
+def lag_ms(positions, n, fps):
+    &quot;&quot;&quot;Eq. 19. Stop at the first emission with full input.&quot;&quot;&quot;
+    if not positions:
+        raise ValueError(&quot;Average Lagging is undefined for an empty translation&quot;)
+    end = positions.index(n) + 1 if n in positions else len(positions)
+    lag = sum(t - i * n / len(positions) for i, t in enumerate(positions[:end]))
+    return 1000 * lag / (fps * end)
+</code></pre></details>
+<details><summary>brig_sislt/training/checkpoint.py</summary><pre id="src-brig_sislt-training-checkpoint-py"><code>&quot;&quot;&quot;Atomic writes and epoch-boundary recovery.&quot;&quot;&quot;
+import hashlib
+from pathlib import Path
+
+import torch
+
+
+def fingerprint(path):
+    digest = hashlib.sha256()
+    with Path(path).open(&quot;rb&quot;) as src:
+        for block in iter(lambda: src.read(1024 * 1024), b&quot;&quot;):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def save(state, path):
+    tmp = path.with_suffix(&quot;.tmp&quot;)
+    torch.save(state, tmp)
+    tmp.replace(path)
+
+
+def load(path):
+    return torch.load(path, map_location=&quot;cpu&quot;, weights_only=True)
+
+
+def resume(args, target, optimizer):
+    if not args.resume:
+        return 0
+    state = load(args.out / f&quot;{args.stage}.resume.pt&quot;)
+    if state[&quot;manifest&quot;] != fingerprint(args.data):
+        raise ValueError(&quot;The training manifest changed since the checkpoint&quot;)
+    target.load_state_dict(state[&quot;weights&quot;])
+    optimizer.load_state_dict(state[&quot;optimizer&quot;])
+    return state[&quot;epoch&quot;]
+</code></pre></details>
+<details><summary>brig_sislt/training/distributed.py</summary><pre id="src-brig_sislt-training-distributed-py"><code>&quot;&quot;&quot;Single-process or synchronous torchrun training with global token normalization.&quot;&quot;&quot;
+import os
+
+import torch
+import torch.distributed as dist
+
+
+def initialize(device):
+    if int(os.environ.get(&quot;WORLD_SIZE&quot;, &quot;1&quot;)) &gt; 1:
+        cuda = device.startswith(&quot;cuda&quot;)
+        if cuda:
+            local = int(os.environ[&quot;LOCAL_RANK&quot;])
+            torch.cuda.set_device(local)
+            device = f&quot;cuda:{local}&quot;
+        dist.init_process_group(&quot;nccl&quot; if cuda else &quot;gloo&quot;)
+    return device
+
+
+def rank():
+    return dist.get_rank() if dist.is_initialized() else 0
+
+
+def world():
+    return dist.get_world_size() if dist.is_initialized() else 1
+
+
+def synchronize():
+    if dist.is_initialized():
+        dist.barrier()
+
+
+def total(value):
+    if dist.is_initialized():
+        dist.all_reduce(value)
+    return value
+
+
+def step(optimizer):
+    # Each local loss was divided by the global example or token count.
+    if dist.is_initialized():
+        for group in optimizer.param_groups:
+            for p in group[&quot;params&quot;]:
+                if p.grad is not None:
+                    total(p.grad)
+    optimizer.step()
+</code></pre></details>
+<details><summary>brig_sislt/training/prefixes.py</summary><pre id="src-brig_sislt-training-prefixes-py"><code>&quot;&quot;&quot;Generate stable labels once, using only a frozen stage-I teacher.&quot;&quot;&quot;
+import json
+
+import torch
+
+from .brig import stable_lengths, stream
+from .checkpoint import fingerprint
+from ..data.data import read_video
+from .distributed import rank, synchronize, world
+
+
+@torch.no_grad()
+def teacher_targets(model, video):
+    full, _ = stream(model, None, video, 0, chunk=len(video))
+    if not full:
+        return [], [0] * len(video)
+    target = model.ids(full)
+    matches = []
+    for end in range(1, len(video) + 1):
+        out = model.decode(model.encode(video[:end]), full[:-1])
+        matches.append(out.logits.argmax(-1).eq(target)[0])
+    return full, stable_lengths(torch.stack(matches)).tolist()
+
+
+def cache_targets(args, model, rows):
+    model.eval()
+    cache = args.out / &quot;prefixes&quot; / fingerprint(args.out / &quot;offline.pt&quot;)
+    cache.mkdir(parents=True, exist_ok=True)
+    keys = {}
+    for index, row in enumerate(rows):
+        source = args.data.parent / row[&quot;pose&quot;]
+        dest = cache / (fingerprint(source) + &quot;.json&quot;)
+        keys[row[&quot;id&quot;]] = dest
+        if index % world() != rank() or dest.exists():
+            continue
+        labels = teacher_targets(model, read_video(source, args.device))
+        tmp = dest.with_suffix(f&quot;.{rank()}.tmp&quot;)
+        tmp.write_text(json.dumps(labels))
+        tmp.replace(dest)
+    synchronize()
+    return keys
+</code></pre></details>
+<details><summary>brig_sislt/training/train.py</summary><pre id="src-brig_sislt-training-train-py"><code>&quot;&quot;&quot;Offline training, hybrid adaptation and Brier-supervised policy fitting.&quot;&quot;&quot;
+import json
+import random
+
+import torch
+
+from .brig import adaptation_loss, brier, policy_loss
+from .checkpoint import fingerprint, resume, save
+from ..data.data import read_video
+from .distributed import rank, step, synchronize, total, world
+
+
+@torch.no_grad()
+def policy_example(model, video, prefix, tokens):
+    forced = tokens + [model.eos]
+    labels = model.ids(forced)
+    full = brier(model.decode(model.encode(video), tokens).logits, labels)
+    partial = model.decode(model.encode(prefix), tokens)
+    gain = brier(partial.logits, labels) - full
+    return partial.decoder_hidden_states[-1][0], gain[0]
+
+
+def translation_loss(model, video, tokens, stable_file):
+    full = model.loss(model.encode(video), tokens + [model.eos])
+    if stable_file is None:
+        return full
+    t = random.randint(1, len(video))
+    prefix = model.encode(video[:t])
+    teacher, lengths = json.loads(stable_file.read_text())
+    direct = model.loss(prefix, tokens[:t * len(tokens) // len(video)])
+    stable = model.loss(prefix, teacher[:lengths[t - 1]])
+    return adaptation_loss(full, direct, stable)
+
+
+def train_batch(args, model, policy, rows, stable):
+    states, gains = [], []
+    loss_sum = torch.zeros((), device=args.device)
+    for row in rows[rank()::world()]:
+        video = read_video(args.data.parent / row[&quot;pose&quot;], args.device)
+        tokens = model.tokenizer.encode(row[&quot;text&quot;], add_special_tokens=False)
+        if args.stage == &quot;policy&quot;:
+            prefix = video[:random.randint(1, len(video))]
+            state, gain = policy_example(model, video, prefix, tokens)
+            states.append(state)
+            gains.append(gain)
+        else:
+            loss = translation_loss(model, video, tokens, stable.get(row[&quot;id&quot;])) / len(rows)
+            loss.backward()
+            loss_sum += loss.detach()
+    if args.stage == &quot;policy&quot;:
+        scores = policy(torch.cat(states)).squeeze(-1)
+        loss = policy_loss(scores, torch.cat(gains))
+        loss.backward()
+        loss_sum = loss.detach()
+    return total(loss_sum).item()
+
+
+def train(args, model, policy, rows, stable):
+    if args.stage == &quot;policy&quot;:
+        model.eval().requires_grad_(False)
+        target = policy
+    else:
+        model.train()
+        model.pose.eval()
+        target = model
+    optimizer = torch.optim.AdamW((p for p in target.parameters() if p.requires_grad),
+                                  lr=args.lr, weight_decay=args.weight_decay, foreach=False)
+    start = resume(args, target, optimizer)
+    epochs = args.epochs or (20 if args.stage == &quot;offline&quot; else 10)
+    if min(args.batch, len(rows)) &lt; world():
+        raise ValueError(&quot;Need at least one example per process&quot;)
+    for epoch in range(start, epochs):
+        seed = args.seed + epoch * world()
+        random.seed(seed + rank())
+        torch.manual_seed(seed + rank())
+        order = random.Random(seed).sample(rows, len(rows))
+        # Merge a tiny last batch so no process is left without examples.
+        starts = list(range(0, len(rows), args.batch))
+        if len(rows) - starts[-1] &lt; world():
+            starts.pop()
+        losses = []
+        for begin, end in zip(starts, starts[1:] + [len(rows)]):
+            optimizer.zero_grad(set_to_none=True)
+            losses.append(train_batch(args, model, policy, order[begin:end], stable))
+            step(optimizer)
+        if rank() == 0:
+            weights = target.state_dict()
+            save(weights, args.out / f&quot;{args.stage}.pt&quot;)
+            save(dict(epoch=epoch + 1, weights=weights, optimizer=optimizer.state_dict(),
+                      manifest=fingerprint(args.data)), args.out / f&quot;{args.stage}.resume.pt&quot;)
+            print(f&quot;{args.stage} {epoch + 1}/{epochs} loss={sum(losses)/len(losses):.5f}&quot;, flush=True)
+        synchronize()
+</code></pre></details>
+<details><summary>requirements-pose.txt</summary><pre id="src-requirements-pose-txt"><code>-r requirements.txt
+opencv-python
+onnxruntime
+rtmlib
+</code></pre></details>
+<details><summary>requirements.txt</summary><pre id="src-requirements-txt"><code>torch==2.1.1
+transformers==4.40.0
+numpy==1.26.4
+sentencepiece==0.1.99
+protobuf==3.20.3
+sacrebleu==2.4.3
+pytest&gt;=8,&lt;10
+</code></pre></details>
+<p><a href="#code">Back to guide ↑</a></p></section>
 <main id="main">
   <section class="hero wrap" aria-labelledby="title">
     <h1 id="title"><span>Is the Context <em>Enough?</em></span> Learning When to Emit in Simultaneous Sign Language Translation</h1>
     <p class="authors">Anonymous Authors</p>
     <div class="actions">
-      <a class="button" href="https://anonymous.4open.science/r/simul-C07E/code/README.md" rel="noreferrer">Code</a>
+      <a class="button" href="#code">Code</a>
       <a class="button" href="#paper-results">Results</a>
       <a class="button" href="#demos">Demos</a>
     </div>
