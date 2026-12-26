@@ -29,11 +29,11 @@ The code is organized by responsibility.
 
 | Component | Contents |
 | --- | --- |
-| [Data](code/brig_sislt/data/README.md) | Pose extraction, label conversion, split checks, and manifest loading |
-| [Modeling](code/brig_sislt/modeling/README.md) | Uni-Sign pose encoder, ST-GCN layers, and the T5 translator |
-| [Training](code/brig_sislt/training/README.md) | Offline training, prefix adaptation, Brier policy learning, checkpoints, and distributed updates |
-| [Evaluation](code/brig_sislt/evaluation/README.md) | Offline/streaming metrics, emission traces, and single-clip inference |
-| [Tests](code/brig_sislt/tests/README.md) | Code-level unit tests and a synthetic smoke check |
+| Data | Pose extraction, label conversion, split checks, and manifest loading |
+| Modeling | Uni-Sign pose encoder, ST-GCN layers, and the T5 translator |
+| Training | Offline training, prefix adaptation, Brier policy learning, checkpoints, and distributed updates |
+| Evaluation | Offline/streaming metrics, emission traces, and single-clip inference |
+| Tests | Code-level unit tests and a synthetic smoke check |
 
 The main CLI is `code/brig_sislt/cli.py`. The shell entry points are under `code/brig_sislt/scripts/`.
 
