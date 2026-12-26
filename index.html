@@ -33,7 +33,8 @@
     #code .shortcuts a:nth-child(2) { color:#7239ac; background:#f5edff; }
     #code .shortcuts a:nth-child(3) { color:#006c61; background:#dff8f1; }
     #code .shortcuts a:nth-child(4) { color:#98500c; background:#fff2de; }
-    #code .shortcuts a:hover { box-shadow:inset 0 0 0 1px currentColor; }
+    #guide .shortcuts a { border:1px solid color-mix(in srgb,currentColor 22%,transparent); }
+    #code .shortcuts a:hover, #code .shortcuts a:focus-visible { box-shadow:inset 0 0 0 1px currentColor; text-decoration:underline; }
     #code p { margin:.65rem 0; line-height:1.65; }
     #code img { display:block; width:100%; margin:1.5rem auto; }
     #code table { display:block; overflow:auto; border-collapse:collapse; }
@@ -63,7 +64,12 @@
   <h2><svg class="code-mark" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5"/><path stroke="#83ffe3" d="M14 4 10 20"/></svg>BriG-SiSLT</h2>
   <div id="guide">
   <p>Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation</p>
-  <p><a href="#src-brig_sislt-scripts-train-sh">Training script</a> · <a href="#src-brig_sislt-scripts-evaluate-sh">Evaluation script</a></p>
+  <div class="shortcuts">
+    <a href="#main"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8M5 9v12h5v-7h4v7h5V9"/></svg>Project page</a>
+    <a href="#how2sign-demos"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="m10 8 6 4-6 4z"/></svg>Streaming demos</a>
+    <a href="#src-brig_sislt-scripts-train-sh"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>Training script</a>
+    <a href="#src-brig_sislt-scripts-evaluate-sh"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M6 16V9m6 7V4m6 12v-5"/></svg>Evaluation script</a>
+  </div>
 <h2>🔎 Overview</h2>
 <p>After translating “So you need to,” should the model emit <em>find</em> now or wait for the next sign? A premature word cannot be revised, and waiting costs time. <strong>BriG-SiSLT</strong> learns when additional frames are likely to improve the next prediction.</p>
 <p>During training, we compare the translator’s predictions given the observed frames and the full video. The reduction in Brier score measures the benefit of seeing the remaining frames. At inference, a small policy estimates that benefit from the current decoder state alone.</p>

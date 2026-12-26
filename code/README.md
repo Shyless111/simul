@@ -2,7 +2,7 @@
 
 **Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation**
 
-[Project page](https://anonymous.4open.science/w/simul-C07E/index.html) · [Streaming demos](https://anonymous.4open.science/w/simul-C07E/index.html#how2sign-demos) · [Training script](brig_sislt/scripts/train.sh) · [Evaluation script](brig_sislt/scripts/evaluate.sh)
+[🏠 **Project page** ↗](https://anonymous.4open.science/w/simul-C07E/index.html)　[▶️ **Streaming demos** ↗](https://anonymous.4open.science/w/simul-C07E/index.html#how2sign-demos)　[⚙️ **Training script** ↗](brig_sislt/scripts/train.sh)　[📊 **Evaluation script** ↗](brig_sislt/scripts/evaluate.sh)
 
 ## 🔎 Overview
 
