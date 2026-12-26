@@ -20,7 +20,7 @@ Run commands from this `code/` directory with the repository root on `PYTHONPATH
 
 ## Components
 
-`brig_sislt/data/` converts trusted Uni-Sign label and pose files into portable manifests. `brig_sislt/modeling/` contains the pose-only Uni-Sign encoder and language-model interface. `brig_sislt/training/` implements the three stages and checkpoint recovery. `brig_sislt/evaluation/` scores saved predictions and records streaming emissions. `brig_sislt/tests/` checks code contracts and does not claim to reproduce the paper's benchmark scores.
+`brig_sislt/data/` converts trusted Uni-Sign label and pose files into portable manifests. `brig_sislt/modeling/` contains the pose-only Uni-Sign encoder and language-model interface. `brig_sislt/training/` implements the three stages and checkpoint recovery. `brig_sislt/evaluation/` scores saved predictions and records streaming emissions. `brig_sislt/tests/` checks policy, data, and distributed code contracts. It does not claim to reproduce the paper's benchmark scores.
 
 ## Entry points
 

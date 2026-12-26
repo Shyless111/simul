@@ -33,7 +33,7 @@ The code is organized by responsibility.
 | Modeling | Uni-Sign pose encoder, ST-GCN layers, and the T5 translator |
 | Training | Offline training, prefix adaptation, Brier policy learning, checkpoints, and distributed updates |
 | Evaluation | Offline/streaming metrics, emission traces, and single-clip inference |
-| Tests | Code-level unit tests and a synthetic smoke check |
+| Tests | Code-level unit tests for policy, data, and distributed updates |
 
 The main CLI is `code/brig_sislt/cli.py`. The shell entry points are under `code/brig_sislt/scripts/`.
 
