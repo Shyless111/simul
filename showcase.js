@@ -10,13 +10,32 @@
   const words = find(".spoken");
   const slider = find("input");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const clips = [1,4,3].map(id => {
+  const clips = [1,4].map(id => {
     const card = document.querySelector("#how2sign-demos .demo-card:nth-child("+id+")");
     const source = card.querySelector("video");
     const events = [...card.querySelectorAll("[data-emit-at]")].map(item => ({
       time: Number(item.dataset.emitAt), text:item.querySelector("span[lang]").textContent
     }));
     return {id, source, events};
+  });
+  // Recorded WRITE events for the additional How2Sign clip, in source frames.
+  const updates = [
+    [15, "Watch our"],
+    [30, " next"],
+    [45, " segment"],
+    [60, " and"],
+    [75, " I'll show you what"],
+    [120, " we're going to have"],
+    [129, " to make one of these."]
+  ];
+  let transcript = "";
+  clips.push({
+    id: "next",
+    source: {src: new URL("assets/demos/how2sign/next-segment.mp4", document.baseURI).href, width:426, height:552},
+    events: updates.map(([end, addition]) => {
+      transcript += addition;
+      return {time:end / 24, text:transcript};
+    })
   });
   const bounds = box.getBoundingClientRect();
   let visible = bounds.top < innerHeight && bounds.bottom > 0;
@@ -103,6 +122,7 @@
     timer = undefined;
     index = (i+clips.length)%clips.length;
     const {source,events} = clips[index];
+    words.classList.toggle("long-clip", clips[index].id === "next");
     last = -2;
     frame = -1;
     video.style.opacity = 1;
