@@ -22,14 +22,32 @@
     #code .repository { margin-left:auto; background:#203052; color:white; padding:.55rem 1rem; border-radius:2rem; text-decoration:none; }
     #code h2, #code h3 { text-align:left; margin:1.8rem 0 .65rem; }
     #code h2 { font-size:1.5rem; }
-    #code nav + h2 { font:700 2.5rem Georgia,serif; }
+    #code nav + h2 { display:flex; align-items:center; gap:.85rem; font:700 2.35rem Georgia,serif; color:#16284a; }
+    #code .code-mark { background:linear-gradient(135deg,#435ee4,#263c90); color:white; width:46px; height:46px; padding:9px; border-radius:13px; }
+    #code svg { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    #code nav a { display:inline-flex; align-items:center; gap:.35rem; text-decoration:none; font-weight:600; font-size:.9rem; }
+    #code nav a:hover { text-decoration:underline; }
+    #code nav svg, #code .shortcuts svg { width:18px; height:18px; }
+    #code .shortcuts { display:flex; gap:.65rem; flex-wrap:wrap; margin:1rem 0 1.4rem; }
+    #code .shortcuts a { display:flex; align-items:center; gap:.45rem; padding:.48rem .85rem; border-radius:.6rem; color:#304bc7; background:#edf1ff; text-decoration:none; font-size:.9rem; font-weight:600; }
+    #code .shortcuts a:nth-child(2) { color:#7239ac; background:#f5edff; }
+    #code .shortcuts a:nth-child(3) { color:#006c61; background:#dff8f1; }
+    #code .shortcuts a:nth-child(4) { color:#98500c; background:#fff2de; }
+    #code .shortcuts a:hover { box-shadow:inset 0 0 0 1px currentColor; }
     #code p { margin:.65rem 0; line-height:1.65; }
     #code img { display:block; width:100%; margin:1.5rem auto; }
     #code table { display:block; overflow:auto; border-collapse:collapse; }
     #code th, #code td { padding:.6rem; border-bottom:1px solid #dce2ef; text-align:left; }
     #code th { background:#f2f5fb; }
     #code details { border-bottom:1px solid #dce2ef; }
-    #code summary { padding:.7rem 0; font: .9rem monospace; cursor:pointer; overflow-wrap:anywhere; }
+    #code summary { display:flex; align-items:center; gap:.7rem; padding:.65rem .5rem; font: .9rem monospace; cursor:pointer; overflow-wrap:anywhere; }
+    #code summary::-webkit-details-marker { display:none; }
+    #code summary::before { content:"Py"; display:grid; place-items:center; flex:none; width:1.8rem; height:1.55rem; font:bold .78rem monospace; color:#2758bb; background:#e6efff; border-radius:5px; }
+    #code details:has(pre[id$="-sh"]) summary::before { content:">_"; color:#006c61; background:#dff8f1; }
+    #code details:has(pre[id$="-txt"]) summary::before { content:"txt"; color:#98500c; background:#fff2de; }
+    #code summary::after { content:""; flex:none; width:.4rem; height:.4rem; border:solid #7785a2; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin:0 .6rem 0 auto; }
+    #code details[open] summary::after { transform:rotate(225deg); }
+    #code summary:hover, #code details[open] summary { background:#f5f8ff; color:#2546af; }
     #code pre { background:#f2f5fb; padding:1rem; overflow:auto; border-radius:.5rem; scroll-margin-top:4rem; }
     #code pre:target { border-left:3px solid #405bdc; }
     html:has(#code:target), html:has(#code :target) { scroll-behavior:auto; }
@@ -38,13 +56,15 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <section id="code" class="wrap" aria-label="Code and documentation" tabindex="-1">
-  <nav><a href="#main">← Project page</a><a href="#guide">README</a><a href="#sources">Source files</a>
+  <nav><a href="#main">← Project page</a>
+  <a href="#guide"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>README</a>
+  <a href="#sources"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v10H2zM2 10h20"/></svg>Source files</a>
   <a class="repository" href="https://anonymous.4open.science/r/simul-C07E/" rel="noreferrer">Repository ↗</a></nav>
-  <h2>BriG-SiSLT</h2>
+  <h2><svg class="code-mark" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5"/><path stroke="#83ffe3" d="M14 4 10 20"/></svg>BriG-SiSLT</h2>
   <div id="guide">
   <p>Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation</p>
   <p><a href="#src-brig_sislt-scripts-train-sh">Training script</a> · <a href="#src-brig_sislt-scripts-evaluate-sh">Evaluation script</a></p>
-<h2>Overview</h2>
+<h2>🔎 Overview</h2>
 <p>After translating “So you need to,” should the model emit <em>find</em> now or wait for the next sign? A premature word cannot be revised, and waiting costs time. <strong>BriG-SiSLT</strong> learns when additional frames are likely to improve the next prediction.</p>
 <p>During training, we compare the translator’s predictions given the observed frames and the full video. The reduction in Brier score measures the benefit of seeing the remaining frames. At inference, a small policy estimates that benefit from the current decoder state alone.</p>
 <p><img loading="lazy" src="assets/paper/framework.png" alt="BriG-SiSLT training framework showing offline translation, hybrid prefix adaptation and adaptive policy learning" /></p>
@@ -70,11 +90,11 @@
 </tr>
 </tbody>
 </table>
-<h2>Streaming inference</h2>
+<h2>⏱️ Streaming inference</h2>
 <p>The policy reads another 15-frame chunk when its READ score exceeds the threshold α. Otherwise, the translator can emit several tokens from the same frames. Raising α favors earlier output. The same checkpoint supports different latency settings.</p>
 <p><img loading="lazy" src="assets/paper/quality-latency.png" alt="BLEU versus Average Lagging on CSL-Daily, PHOENIX2014T and How2Sign" /></p>
 <p><em>Figure 3 from the paper. Each point on the BriG-SiSLT curve uses a different decision threshold. Higher BLEU and lower Average Lagging are preferable.</em></p>
-<h2>Getting started</h2>
+<h2>🛠️ Getting started</h2>
 <p>Run the commands from <code>code/</code> with Python 3.10. Supply a Uni-Sign pose-only checkpoint as <code>pose.pt</code>. The translator loads the language model listed below unless you pass a local directory with <code>--lm</code>.</p>
 <table>
 <thead>
@@ -122,16 +142,14 @@ bash brig_sislt/scripts/evaluate.sh How2Sign data/How2Sign/test.jsonl pose.pt
 <pre><code class="language-bash">python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05
 </code></pre>
 
-<h2>TODO</h2>
-<ul>
-  <li>☑ Publish the project page and interactive streaming examples.</li>
-  <li>☑ Release the pose processing, training, inference and evaluation code.</li>
-  <li>☐ Verify the sample IDs for each benchmark split.</li>
-  <li>☐ Release trained checkpoints and the corresponding evaluation traces.</li>
-</ul>
 </div>
 <h2 id="sources">Source files</h2>
-<p><a href="#src-brig_sislt-cli-py">CLI</a> · <a href="#src-brig_sislt-training-brig-py">Policy</a> · <a href="#src-brig_sislt-scripts-train-sh">Training</a> · <a href="#src-brig_sislt-scripts-evaluate-sh">Evaluation</a></p>
+<div class="shortcuts">
+  <a href="#src-brig_sislt-cli-py"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>CLI</a>
+  <a href="#src-brig_sislt-training-brig-py"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 12h4V5h4m-4 7v7h4"/></svg>Policy</a>
+  <a href="#src-brig_sislt-scripts-train-sh"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 10 10l4 4 7-9m-7 0h7v7M3 20h18"/></svg>Training</a>
+  <a href="#src-brig_sislt-scripts-evaluate-sh"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m6 10V5m6 15v-5M14 8l3 3 5-6"/></svg>Evaluation</a>
+</div>
 <details><summary>brig_sislt/__init__.py</summary><pre id="src-brig_sislt-__init__-py"><code>&quot;&quot;&quot;BriG-SiSLT research implementation.&quot;&quot;&quot;
 </code></pre></details>
 <details><summary>brig_sislt/cli.py</summary><pre id="src-brig_sislt-cli-py"><code>&quot;&quot;&quot;Run the three stages of BriG-SiSLT or evaluate a saved model.&quot;&quot;&quot;

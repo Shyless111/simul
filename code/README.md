@@ -4,7 +4,7 @@
 
 [Project page](https://anonymous.4open.science/w/simul-C07E/index.html) · [Streaming demos](https://anonymous.4open.science/w/simul-C07E/index.html#how2sign-demos) · [Training script](brig_sislt/scripts/train.sh) · [Evaluation script](brig_sislt/scripts/evaluate.sh)
 
-## Overview
+## 🔎 Overview
 
 After translating “So you need to,” should the model emit *find* now or wait for the next sign? A premature word cannot be revised, and waiting costs time. **BriG-SiSLT** learns when additional frames are likely to improve the next prediction.
 
@@ -18,7 +18,7 @@ During training, we compare the translator’s predictions given the observed fr
 | II · [Hybrid prefix adaptation](brig_sislt/training/prefixes.py) | Translate partial videos using both length-proportional targets and prefixes that agree with the offline teacher’s full translation. |
 | III · [Adaptive policy learning](brig_sislt/training/brig.py) | Freeze the adapted translator and train a two-layer MLP to predict when to **READ** another chunk or **WRITE** a token. |
 
-## Streaming inference
+## ⏱️ Streaming inference
 
 The policy reads another 15-frame chunk when its READ score exceeds the threshold α. Otherwise, the translator can emit several tokens from the same frames. Raising α favors earlier output. The same checkpoint supports different latency settings.
 
@@ -26,7 +26,7 @@ The policy reads another 15-frame chunk when its READ score exceeds the threshol
 
 *Figure 3 from the paper. Each point on the BriG-SiSLT curve uses a different decision threshold. Higher BLEU and lower Average Lagging are preferable.*
 
-## Getting started
+## 🛠️ Getting started
 
 Run the commands from `code/` with Python 3.10. Supply a Uni-Sign pose-only checkpoint as `pose.pt`. The translator loads the language model listed below unless you pass a local directory with `--lm`.
 
@@ -62,10 +62,3 @@ Use the adapted translator and policy checkpoints with a pose array of shape `[f
 ```bash
 python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05
 ```
-
-## TODO
-
-- [x] Publish the project page and interactive streaming examples.
-- [x] Release the pose processing, training, inference and evaluation code.
-- [ ] Verify the sample IDs for each benchmark split.
-- [ ] Release trained checkpoints and the corresponding evaluation traces.
