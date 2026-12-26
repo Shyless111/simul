@@ -1291,12 +1291,11 @@ pytest&gt;=8,&lt;10
       <time>0.00</time>
       <div class="rail">
         <div class="line"></div><div class="markers"></div>
-        <input type="range" min="0" max="1" step="0.001" value="0" aria-label="Seek in the signing video">
+        <input type="range" min="0" max="1" step="0.001" value="0" aria-label="Seek in the signing video" title="Drag to seek. Dots mark translation updates.">
       </div>
       <time>0.00</time>
       <button class="speed" aria-label="Playback speed">1×</button>
     </div>
-    <p class="show-note">Recorded <a href="#how2sign-demos">How2Sign</a> examples. Each dot marks a translation update. Drag the timeline to revisit any moment.</p>
   </section>
 
   <section id="overview" class="overview wrap section-space">
@@ -1337,17 +1336,16 @@ pytest&gt;=8,&lt;10
     <h2>Main results</h2>
     <figure class="paper-figure comparison-figure">
       <a href="assets/paper/main-results.png" target="_blank" rel="noopener"><img src="assets/paper/main-results.png" width="1820" height="1084" loading="lazy" alt="Table 1. Offline and simultaneous translation results for CSL-Daily, PHOENIX2014T and How2Sign."></a>
-      <figcaption>Table 1. Low- and high-latency results. Average Lagging (AL) is in milliseconds. † denotes the average full-video duration and ♣ marks methods reimplemented with the same visual backbone.</figcaption>
+      <figcaption>Table 1. Low- and high-latency results (AL in ms). † Mean video duration. ♣ Same visual backbone.</figcaption>
     </figure>
     <figure class="paper-figure comparison-figure">
       <a href="assets/paper/quality-latency.png" target="_blank" rel="noopener"><img src="assets/paper/quality-latency.png" width="1836" height="652" loading="lazy" alt="Figure 3. BLEU versus Average Lagging for four streaming methods and the offline translator."></a>
-      <figcaption>Figure 3. Translation quality versus Average Lagging in seconds. Higher BLEU and lower latency are preferable.</figcaption>
+      <figcaption>Figure 3. Translation quality versus Average Lagging (s).</figcaption>
     </figure>
   </section>
 
   <section id="demos" class="demos wrap section-space" aria-labelledby="demo-heading">
     <h2 id="demo-heading" class="demo-heading">PHOENIX2014T streaming demos</h2>
-    <p class="demo-intro">Play a clip to see the German translation appear as the signer moves. <a href="#how2sign-demos">View the How2Sign demos</a>.</p>
     <div class="demo-grid">
       <article class="demo-card">
         <h3>Tomorrow’s forecast</h3>
@@ -1596,13 +1594,10 @@ pytest&gt;=8,&lt;10
         </details>
       </article>
     </div>
-    <p class="demo-credit">These earlier transfer examples use a CSL-Daily policy with 10-frame reads at 25 FPS (α = 0.045, greedy decoding). The main experiments use 15-frame chunks.</p>
-    <p class="demo-credit">Source footage: <a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> (Camgöz et al., CVPR 2018). Released frames encoded as MP4. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
   </section>
 
   <section id="how2sign-demos" class="demos wrap section-space" aria-labelledby="how2sign-demo-heading">
     <h2 id="how2sign-demo-heading" class="demo-heading">How2Sign streaming demos</h2>
-    <p class="demo-intro">Selected test clips with incremental English translations from American Sign Language.</p>
     <div class="demo-grid">
       <article class="demo-card">
         <h3>Checking the liquid</h3>
@@ -1832,10 +1827,13 @@ pytest&gt;=8,&lt;10
         </details>
       </article>
     </div>
-    <p class="demo-credit">Brier-guided MLP on a prefix-adapted How2Sign translator, with 15-frame reads, α = 0.05, and beam size 4. Subtitle times follow the source clips at 24 FPS.</p>
-    <p class="demo-credit">Source footage: <a href="https://how2sign.github.io/">How2Sign</a> (Duarte et al., CVPR 2021). The released clips were repackaged as silent MP4s for playback. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
   </section>
 
+  <details class="demo-notes wrap">
+    <summary>Video credits &amp; demo settings</summary>
+    <p><a href="https://how2sign.github.io/">How2Sign</a> · Duarte et al., CVPR 2021 · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Silent MP4 clips with recorded translations at 24 FPS. The opening replay adds hand landmarks and replaces the green background. The gallery uses 15-frame chunks, α = 0.05 and beam size 4.</p>
+    <p><a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> · Camgöz et al., CVPR 2018 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Frames encoded as MP4 at 25 FPS. These transfer examples use a CSL-Daily policy with 10-frame chunks, α = 0.045 and greedy decoding. The main experiments use 15-frame chunks.</p>
+  </details>
 </main>
 <footer class="wrap"><a class="brand" href="#">BriG-SiSLT</a><p>Anonymous Authors</p><a href="#main">Back to top</a></footer>
 </body>
