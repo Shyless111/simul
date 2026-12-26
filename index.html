@@ -16,6 +16,8 @@
     #code { display:none; max-width:52rem; padding:1.5rem 0 4rem; color:#283650; }
     #code:target, #code:has(:target) { display:block; }
     #code:target ~ main, #code:has(:target) ~ main { display:none; }
+    #guide:not(:target) { display:none; }
+    #guide { scroll-margin-top: 6rem; }
     #code nav { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:2rem; }
     #code .repository { margin-left:auto; background:#203052; color:white; padding:.55rem 1rem; border-radius:2rem; text-decoration:none; }
     #code h2, #code h3 { text-align:left; margin:1.8rem 0 .65rem; }
@@ -36,9 +38,10 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <section id="code" class="wrap" aria-label="Code and documentation" tabindex="-1">
-  <nav><a href="#main">← Project page</a><a href="#sources">Source files</a>
+  <nav><a href="#main">← Project page</a><a href="#guide">README</a><a href="#sources">Source files</a>
   <a class="repository" href="https://anonymous.4open.science/r/simul-C07E/" rel="noreferrer">Repository ↗</a></nav>
   <h2>BriG-SiSLT</h2>
+  <div id="guide">
   <p>Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation</p>
   <p><a href="#src-brig_sislt-scripts-train-sh">Training script</a> · <a href="#src-brig_sislt-scripts-evaluate-sh">Evaluation script</a></p>
 <h2>Overview</h2>
@@ -119,7 +122,16 @@ bash brig_sislt/scripts/evaluate.sh How2Sign data/How2Sign/test.jsonl pose.pt
 <pre><code class="language-bash">python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05
 </code></pre>
 
+<h2>TODO</h2>
+<ul>
+  <li>☑ Publish the project page and interactive streaming examples.</li>
+  <li>☑ Release the pose processing, training, inference and evaluation code.</li>
+  <li>☐ Verify the sample IDs for each benchmark split.</li>
+  <li>☐ Release trained checkpoints and the corresponding evaluation traces.</li>
+</ul>
+</div>
 <h2 id="sources">Source files</h2>
+<p><a href="#src-brig_sislt-cli-py">CLI</a> · <a href="#src-brig_sislt-training-brig-py">Policy</a> · <a href="#src-brig_sislt-scripts-train-sh">Training</a> · <a href="#src-brig_sislt-scripts-evaluate-sh">Evaluation</a></p>
 <details><summary>brig_sislt/__init__.py</summary><pre id="src-brig_sislt-__init__-py"><code>&quot;&quot;&quot;BriG-SiSLT research implementation.&quot;&quot;&quot;
 </code></pre></details>
 <details><summary>brig_sislt/cli.py</summary><pre id="src-brig_sislt-cli-py"><code>&quot;&quot;&quot;Run the three stages of BriG-SiSLT or evaluate a saved model.&quot;&quot;&quot;
@@ -1207,7 +1219,7 @@ protobuf==3.20.3
 sacrebleu==2.4.3
 pytest&gt;=8,&lt;10
 </code></pre></details>
-<p><a href="#code">Back to guide ↑</a></p></section>
+<p><a href="#code">Back to top ↑</a></p></section>
 <main id="main">
   <section class="hero wrap" aria-labelledby="title">
     <h1 id="title"><span>Is the Context <em>Enough?</em></span> Learning When to Emit in Simultaneous Sign Language Translation</h1>
