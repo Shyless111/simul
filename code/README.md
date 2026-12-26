@@ -1,39 +1,64 @@
-# BriG-SiSLT code
+# BriG-SiSLT
 
-This directory contains the public implementation described in the manuscript. It is arranged like the Uni-Sign release, with separate data, modeling, training, evaluation, and test components.
+**Is the Context Enough? Learning When to Emit in Simultaneous Sign Language Translation**
 
-## Installation
+[Project page](https://anonymous.4open.science/w/simul-C07E/index.html) · [Streaming demos](https://anonymous.4open.science/w/simul-C07E/index.html#how2sign-demos) · [Training script](brig_sislt/scripts/train.sh) · [Evaluation script](brig_sislt/scripts/evaluate.sh)
 
-Use Python 3.10 with the versions in `requirements.txt`.
+## Overview
+
+After translating “So you need to,” should the model emit *find* now or wait for the next sign? A premature word cannot be revised, and waiting costs time. **BriG-SiSLT** learns when additional frames are likely to improve the next prediction.
+
+During training, we compare the translator’s predictions given the observed frames and the full video. The reduction in Brier score measures the benefit of seeing the remaining frames. At inference, a small policy estimates that benefit from the current decoder state alone.
+
+![BriG-SiSLT training framework showing offline translation, hybrid prefix adaptation and adaptive policy learning](../assets/paper/framework.png)
+
+| Stage | What the model learns |
+| --- | --- |
+| I · [Offline translation](brig_sislt/modeling/model.py) | Translate a complete sign video using a frozen pose encoder and a T5 language model. |
+| II · [Hybrid prefix adaptation](brig_sislt/training/prefixes.py) | Translate partial videos using both length-proportional targets and prefixes that agree with the offline teacher’s full translation. |
+| III · [Adaptive policy learning](brig_sislt/training/brig.py) | Freeze the adapted translator and train a two-layer MLP to predict when to **READ** another chunk or **WRITE** a token. |
+
+## Streaming inference
+
+The policy reads another 15-frame chunk when its READ score exceeds the threshold α. Otherwise, the translator can emit several tokens from the same frames. Raising α favors earlier output. The same checkpoint supports different latency settings.
+
+![BLEU versus Average Lagging on CSL-Daily, PHOENIX2014T and How2Sign](../assets/paper/quality-latency.png)
+
+*Figure 3 from the paper. Each point on the BriG-SiSLT curve uses a different decision threshold. Higher BLEU and lower Average Lagging are preferable.*
+
+## Getting started
+
+Run the commands from `code/` with Python 3.10. Supply a Uni-Sign pose-only checkpoint as `pose.pt`. The translator loads the language model listed below unless you pass a local directory with `--lm`.
+
+| Dataset | Language model | FPS | α for low / high latency |
+| --- | --- | ---: | --- |
+| CSL-Daily | mT5-base | 30 | 0.90 / 0.04 |
+| PHOENIX2014T | FLAN-T5-XL | 25 | 0.95 / 0.04 |
+| How2Sign | mT5-base | 24 | 0.90 / 0.05 |
+
+### Prepare the data
+
+The [converter](brig_sislt/data/prepare.py) reads trusted Uni-Sign label and pose pickles. It writes one NumPy array per clip and a JSONL manifest containing the pose path and reference translation. The examples below use How2Sign.
 
 ```bash
 python -m pip install -r requirements.txt
+python -m brig_sislt.data.prepare How2Sign train labels.train pose/train data/How2Sign --check-count
+python -m brig_sislt.data.prepare How2Sign test labels.test pose/test data/How2Sign --check-count
 ```
 
-Pose extraction has optional dependencies.
+### Train and evaluate
 
 ```bash
-python -m pip install -r requirements-pose.txt
+bash brig_sislt/scripts/train.sh How2Sign data/How2Sign/train.jsonl pose.pt
+bash brig_sislt/scripts/evaluate.sh How2Sign data/How2Sign/test.jsonl pose.pt
 ```
 
-Run commands from this `code/` directory with the repository root on `PYTHONPATH`.
+The [training loop](brig_sislt/training/train.py) saves checkpoints under `runs/How2Sign/`. The [evaluator](brig_sislt/evaluation/evaluate.py) writes predictions, emission times and metric summaries under `runs/How2Sign/evaluation/test/`. It reports BLEU-4 and ROUGE-L for both modes, plus token Average Lagging in milliseconds for streaming.
 
-## Components
+### Translate one clip
 
-`brig_sislt/data/` converts trusted Uni-Sign label and pose files into portable manifests. `brig_sislt/modeling/` contains the pose-only Uni-Sign encoder and language-model interface. `brig_sislt/training/` implements the three stages and checkpoint recovery. `brig_sislt/evaluation/` scores saved predictions and records streaming emissions. `brig_sislt/tests/` checks policy, data, and distributed code contracts. It does not claim to reproduce the paper's benchmark scores.
-
-## Entry points
+Use the adapted translator and policy checkpoints with a pose array of shape `[frames, 133, 3]`. The [inference script](brig_sislt/evaluation/infer.py) prints the translation as each token appears.
 
 ```bash
-python -m brig_sislt.cli offline DATASET MANIFEST --backbone POSE_CHECKPOINT
-python -m brig_sislt.cli prefixes DATASET MANIFEST --backbone POSE_CHECKPOINT
-python -m brig_sislt.cli adapt DATASET MANIFEST --backbone POSE_CHECKPOINT
-python -m brig_sislt.cli policy DATASET MANIFEST --backbone POSE_CHECKPOINT
-python -m brig_sislt.cli eval DATASET TEST_MANIFEST --backbone POSE_CHECKPOINT --alpha 0.90 0.05
+python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05
 ```
-
-The commands load the local assets supplied by the user. They do not download or embed data, checkpoints, or model outputs.
-
-## Reproducibility boundary
-
-The evaluation command computes BLEU-4, ROUGE-L, and Average Lagging from the predictions it produces. It writes JSONL emission traces and JSON summaries. No reported paper number is hard-coded into the evaluator, and no generated result is presented as a reproduced benchmark unless the user runs the command on the official split and matching checkpoint.
