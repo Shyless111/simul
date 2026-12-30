@@ -12,7 +12,10 @@ def test_brier_signed_gain():
     scores = torch.tensor([.5, .5], requires_grad=True)
     policy_loss(scores, b - b.flip(0)).backward()
     assert scores.grad[0] < 0 < scores.grad[1]
-    assert policy_loss(scores, torch.zeros(2)).item() == pytest.approx(.0125)
+    assert policy_loss(scores, torch.zeros(2)).item() == pytest.approx(.005)
+    q = torch.tensor([0., 1.])
+    gains = torch.tensor([-1e-5, 1e-5])
+    assert policy_loss(q, gains).item() == pytest.approx(-.24)
 
 
 def test_prefixes():

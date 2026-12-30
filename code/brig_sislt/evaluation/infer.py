@@ -21,6 +21,7 @@ def main():
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--alpha", type=float, required=True)
     p.add_argument("--chunk", type=int, default=15)
+    p.add_argument("--fps", type=float, help="Source frame rate for single-clip timestamps")
     args = p.parse_args()
     path = args.out / args.dataset
     model = Translator(args.dataset, args.backbone, args.lm)
@@ -30,7 +31,7 @@ def main():
     model.to(args.device).eval()
     policy.to(args.device).eval()
     video = read_video(args.pose, args.device)
-    trace = translate(model, policy, video, args.dataset, args.alpha, args.chunk)
+    trace = translate(model, policy, video, args.dataset, args.alpha, args.chunk, args.fps)
     for i, t in enumerate(trace["times_s"], 1):
         text = model.tokenizer.decode(trace["tokens"][:i], skip_special_tokens=True)
         print(f"{t:.3f}s  {text}")

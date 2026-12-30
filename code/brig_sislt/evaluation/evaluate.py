@@ -22,29 +22,42 @@ def rouge_l(hyp, ref):
     return 200 * previous[-1] / max(1, len(hyp) + len(ref))
 
 
+def trace_fps(row):
+    # Older How2Sign traces stored 24 FPS timestamps without a rate field.
+    if "fps" in row:
+        return row["fps"]
+    if row["dataset"] == "How2Sign" and row.get("times_s"):
+        if row["times_s"][0] == row["positions"][0] / 24:
+            return 24
+    return DATASETS[row["dataset"]][2]
+
+
 def score(records):
     first = records[0]
+    fps = trace_fps(first)
     metric = BLEU(tokenize="zh" if first["dataset"] == "CSL-Daily" else "13a")
     refs, hyps, lag, rouge = [], [], [], []
     for row in records:
-        if any(row[k] != first[k] for k in ("dataset", "alpha", "chunk")):
+        if trace_fps(row) != fps or any(row[k] != first[k] for k in ("dataset", "alpha", "chunk")):
             raise ValueError("Mixed evaluation settings in one trace")
         refs.append(row["reference"])
         hyps.append(row["translation"])
         if first["alpha"] is not None:
-            lag.append(lag_ms(row["positions"], row["frames"], DATASETS[row["dataset"]][2]))
+            lag.append(lag_ms(row["positions"], row["frames"], fps))
         rouge.append(rouge_l(metric.tokenizer(hyps[-1]).split(), metric.tokenizer(refs[-1]).split()))
-    return dict(dataset=first["dataset"], alpha=first["alpha"], chunk=first["chunk"],
+    return dict(dataset=first["dataset"], fps=fps, alpha=first["alpha"], chunk=first["chunk"],
                 samples=len(records), bleu4=metric.corpus_score(hyps, [refs]).score,
                 rouge_l=float(np.mean(rouge)), al_ms=float(np.mean(lag)) if lag else None)
 
 
-def translate(model, policy, video, dataset, alpha, chunk):
-    fps = DATASETS[dataset][2]
+def translate(model, policy, video, dataset, alpha, chunk, fps=None):
+    fps = DATASETS[dataset][2] if fps is None else fps
+    if not np.isfinite(fps) or fps <= 0:
+        raise ValueError("Expected a positive frame rate")
     ids, positions = stream(model, policy, video, alpha if alpha is not None else 0,
                             chunk if alpha is not None else len(video))
     text = model.tokenizer.decode(ids, skip_special_tokens=True)
-    return dict(dataset=dataset, alpha=alpha, chunk=chunk if alpha is not None else None,
+    return dict(dataset=dataset, fps=fps, alpha=alpha, chunk=chunk if alpha is not None else None,
                 frames=len(video), translation=text, tokens=ids, positions=positions,
                 times_s=[t / fps for t in positions])
 

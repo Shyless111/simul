@@ -6,11 +6,11 @@ from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 from .stgcn_layers import adjacency, get_stgcn_chain
 
 
-# Language model, prompt language, frames per second
+# Language model, prompt language, evaluation FPS (Appendix B.3).
 DATASETS = {
     "CSL-Daily": ("google/mt5-base", "Chinese", 30),
-    "PHOENIX2014T": ("google/flan-t5-xl", "German", 25),
-    "How2Sign": ("google/mt5-base", "English", 24),
+    "PHOENIX2014T": ("google/mt5-base", "German", 25),
+    "How2Sign": ("google/mt5-base", "English", 30),
 }
 
 

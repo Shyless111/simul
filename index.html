@@ -69,69 +69,16 @@
     <a href="#how2sign-demos"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="m10 8 6 4-6 4z"/></svg>Streaming demos</a>
   </div>
 <h2>🔎 Overview</h2>
-<p>After translating “So you need to,” should the model emit <em>find</em> now or wait for the next sign? A premature word cannot be revised, and waiting costs time. <strong>BriG-SiSLT</strong> learns when additional frames are likely to improve the next prediction.</p>
-<p>During training, we compare the translator’s predictions given the observed frames and the full video. The reduction in Brier score measures the benefit of seeing the remaining frames. At inference, a small policy estimates that benefit from the current decoder state alone.</p>
-<p><img loading="lazy" src="assets/paper/framework.png" alt="BriG-SiSLT training framework showing offline translation, hybrid prefix adaptation and adaptive policy learning" /></p>
-<table>
-<thead>
-<tr>
-  <th>Stage</th>
-  <th>What the model learns</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>I · <a href="#src-brig_sislt-modeling-model-py">Offline translation</a></td>
-  <td>Translate a complete sign video using a frozen pose encoder and a T5 language model.</td>
-</tr>
-<tr>
-  <td>II · <a href="#src-brig_sislt-training-prefixes-py">Hybrid prefix adaptation</a></td>
-  <td>Translate partial videos using both length-proportional targets and prefixes that agree with the offline teacher’s full translation.</td>
-</tr>
-<tr>
-  <td>III · <a href="#src-brig_sislt-training-brig-py">Adaptive policy learning</a></td>
-  <td>Freeze the adapted translator and train a two-layer MLP to predict when to <strong>READ</strong> another chunk or <strong>WRITE</strong> a token.</td>
-</tr>
-</tbody>
-</table>
+<p><strong>When is it safe to commit the next word?</strong> In the opening example, the model waits after “the liquid is” and then emits <em>clear</em>. Once a word appears, it stays in the translation.</p>
+<p>BriG-SiSLT learns this decision from <strong>Brier gain</strong>, the improvement in next-token prediction when the translator sees the full video. At inference, the policy uses only the current decoder state.</p>
+<p><img loading="lazy" src="assets/paper/framework.png" alt="Offline training, hybrid prefix adaptation and adaptive policy learning" /></p>
 <h2>⏱️ Streaming inference</h2>
-<p>The policy reads another 15-frame chunk when its READ score exceeds the threshold α. Otherwise, the translator can emit several tokens from the same frames. Raising α favors earlier output. The same checkpoint supports different latency settings.</p>
-<p><img loading="lazy" src="assets/paper/quality-latency.png" alt="BLEU versus Average Lagging on CSL-Daily, PHOENIX2014T and How2Sign" /></p>
-<p><em>Figure 3 from the paper. Each point on the BriG-SiSLT curve uses a different decision threshold. Higher BLEU and lower Average Lagging are preferable.</em></p>
+<p>A higher threshold favors earlier output. The <a href="#src-brig_sislt-training-brig-py">policy</a> can emit multiple tokens from a single chunk without revising earlier text.</p>
+<p><img loading="lazy" src="assets/paper/quality-latency.png" alt="Translation quality versus Average Lagging on CSL-Daily, PHOENIX2014T and How2Sign" /></p>
 <h2>🛠️ Getting started</h2>
-<p>Run the commands from <code>code/</code> with Python 3.10. Supply a Uni-Sign pose-only checkpoint as <code>pose.pt</code>. The translator loads the language model listed below unless you pass a local directory with <code>--lm</code>.</p>
-<table>
-<thead>
-<tr>
-  <th>Dataset</th>
-  <th>Language model</th>
-  <th style="text-align:right">FPS</th>
-  <th>α for low / high latency</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>CSL-Daily</td>
-  <td>mT5-base</td>
-  <td style="text-align:right">30</td>
-  <td>0.90 / 0.04</td>
-</tr>
-<tr>
-  <td>PHOENIX2014T</td>
-  <td>FLAN-T5-XL</td>
-  <td style="text-align:right">25</td>
-  <td>0.95 / 0.04</td>
-</tr>
-<tr>
-  <td>How2Sign</td>
-  <td>mT5-base</td>
-  <td style="text-align:right">24</td>
-  <td>0.90 / 0.05</td>
-</tr>
-</tbody>
-</table>
-<h3>Prepare the data</h3>
-<p>The <a href="#src-brig_sislt-data-prepare-py">converter</a> reads trusted Uni-Sign label and pose pickles. It writes one NumPy array per clip and a JSONL manifest containing the pose path and reference translation. The examples below use How2Sign.</p>
+<p>Run from <code>code/</code> with Python 3.10 and a Uni-Sign pose checkpoint (<code>pose.pt</code>). All three datasets use mT5-base.</p>
+<h3>Prepare How2Sign</h3>
+<p>Use the <a href="#src-brig_sislt-data-prepare-py">converter</a> with trusted Uni-Sign labels and pose files.</p>
 <pre><code class="language-bash">python -m pip install -r requirements.txt
 python -m brig_sislt.data.prepare How2Sign train labels.train pose/train data/How2Sign --check-count
 python -m brig_sislt.data.prepare How2Sign test labels.test pose/test data/How2Sign --check-count
@@ -140,12 +87,11 @@ python -m brig_sislt.data.prepare How2Sign test labels.test pose/test data/How2S
 <pre><code class="language-bash">bash brig_sislt/scripts/train.sh How2Sign data/How2Sign/train.jsonl pose.pt
 bash brig_sislt/scripts/evaluate.sh How2Sign data/How2Sign/test.jsonl pose.pt
 </code></pre>
-<p>The <a href="#src-brig_sislt-training-train-py">training loop</a> saves checkpoints under <code>runs/How2Sign/</code>. The <a href="#src-brig_sislt-evaluation-evaluate-py">evaluator</a> writes predictions, emission times and metric summaries under <code>runs/How2Sign/evaluation/test/</code>. It reports BLEU-4 and ROUGE-L for both modes, plus token Average Lagging in milliseconds for streaming.</p>
-<h3>Translate one clip</h3>
-<p>Use the adapted translator and policy checkpoints with a pose array of shape <code>[frames, 133, 3]</code>. The <a href="#src-brig_sislt-evaluation-infer-py">inference script</a> prints the translation as each token appears.</p>
-<pre><code class="language-bash">python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05
+<p>The <a href="#src-brig_sislt-evaluation-evaluate-py">evaluator</a> saves BLEU-4, ROUGE-L and streaming latency under <code>runs/How2Sign/evaluation/test/</code>.</p>
+<h3>Translate a single clip</h3>
+<p>For a 24 FPS video, pass the source frame rate to align timestamps with playback.</p>
+<pre><code class="language-bash">python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05 --fps 24
 </code></pre>
-
 </div>
 <h2 id="sources">Source files</h2>
 <div class="shortcuts">
@@ -432,29 +378,42 @@ def rouge_l(hyp, ref):
     return 200 * previous[-1] / max(1, len(hyp) + len(ref))
 
 
+def trace_fps(row):
+    # Older How2Sign traces stored 24 FPS timestamps without a rate field.
+    if &quot;fps&quot; in row:
+        return row[&quot;fps&quot;]
+    if row[&quot;dataset&quot;] == &quot;How2Sign&quot; and row.get(&quot;times_s&quot;):
+        if row[&quot;times_s&quot;][0] == row[&quot;positions&quot;][0] / 24:
+            return 24
+    return DATASETS[row[&quot;dataset&quot;]][2]
+
+
 def score(records):
     first = records[0]
+    fps = trace_fps(first)
     metric = BLEU(tokenize=&quot;zh&quot; if first[&quot;dataset&quot;] == &quot;CSL-Daily&quot; else &quot;13a&quot;)
     refs, hyps, lag, rouge = [], [], [], []
     for row in records:
-        if any(row[k] != first[k] for k in (&quot;dataset&quot;, &quot;alpha&quot;, &quot;chunk&quot;)):
+        if trace_fps(row) != fps or any(row[k] != first[k] for k in (&quot;dataset&quot;, &quot;alpha&quot;, &quot;chunk&quot;)):
             raise ValueError(&quot;Mixed evaluation settings in one trace&quot;)
         refs.append(row[&quot;reference&quot;])
         hyps.append(row[&quot;translation&quot;])
         if first[&quot;alpha&quot;] is not None:
-            lag.append(lag_ms(row[&quot;positions&quot;], row[&quot;frames&quot;], DATASETS[row[&quot;dataset&quot;]][2]))
+            lag.append(lag_ms(row[&quot;positions&quot;], row[&quot;frames&quot;], fps))
         rouge.append(rouge_l(metric.tokenizer(hyps[-1]).split(), metric.tokenizer(refs[-1]).split()))
-    return dict(dataset=first[&quot;dataset&quot;], alpha=first[&quot;alpha&quot;], chunk=first[&quot;chunk&quot;],
+    return dict(dataset=first[&quot;dataset&quot;], fps=fps, alpha=first[&quot;alpha&quot;], chunk=first[&quot;chunk&quot;],
                 samples=len(records), bleu4=metric.corpus_score(hyps, [refs]).score,
                 rouge_l=float(np.mean(rouge)), al_ms=float(np.mean(lag)) if lag else None)
 
 
-def translate(model, policy, video, dataset, alpha, chunk):
-    fps = DATASETS[dataset][2]
+def translate(model, policy, video, dataset, alpha, chunk, fps=None):
+    fps = DATASETS[dataset][2] if fps is None else fps
+    if not np.isfinite(fps) or fps &lt;= 0:
+        raise ValueError(&quot;Expected a positive frame rate&quot;)
     ids, positions = stream(model, policy, video, alpha if alpha is not None else 0,
                             chunk if alpha is not None else len(video))
     text = model.tokenizer.decode(ids, skip_special_tokens=True)
-    return dict(dataset=dataset, alpha=alpha, chunk=chunk if alpha is not None else None,
+    return dict(dataset=dataset, fps=fps, alpha=alpha, chunk=chunk if alpha is not None else None,
                 frames=len(video), translation=text, tokens=ids, positions=positions,
                 times_s=[t / fps for t in positions])
 
@@ -510,6 +469,7 @@ def main():
     p.add_argument(&quot;--device&quot;, default=&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
     p.add_argument(&quot;--alpha&quot;, type=float, required=True)
     p.add_argument(&quot;--chunk&quot;, type=int, default=15)
+    p.add_argument(&quot;--fps&quot;, type=float, help=&quot;Source frame rate for single-clip timestamps&quot;)
     args = p.parse_args()
     path = args.out / args.dataset
     model = Translator(args.dataset, args.backbone, args.lm)
@@ -519,7 +479,7 @@ def main():
     model.to(args.device).eval()
     policy.to(args.device).eval()
     video = read_video(args.pose, args.device)
-    trace = translate(model, policy, video, args.dataset, args.alpha, args.chunk)
+    trace = translate(model, policy, video, args.dataset, args.alpha, args.chunk, args.fps)
     for i, t in enumerate(trace[&quot;times_s&quot;], 1):
         text = model.tokenizer.decode(trace[&quot;tokens&quot;][:i], skip_special_tokens=True)
         print(f&quot;{t:.3f}s  {text}&quot;)
@@ -540,11 +500,11 @@ from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 from .stgcn_layers import adjacency, get_stgcn_chain
 
 
-# Language model, prompt language, frames per second
+# Language model, prompt language, evaluation FPS (Appendix B.3).
 DATASETS = {
     &quot;CSL-Daily&quot;: (&quot;google/mt5-base&quot;, &quot;Chinese&quot;, 30),
-    &quot;PHOENIX2014T&quot;: (&quot;google/flan-t5-xl&quot;, &quot;German&quot;, 25),
-    &quot;How2Sign&quot;: (&quot;google/mt5-base&quot;, &quot;English&quot;, 24),
+    &quot;PHOENIX2014T&quot;: (&quot;google/mt5-base&quot;, &quot;German&quot;, 25),
+    &quot;How2Sign&quot;: (&quot;google/mt5-base&quot;, &quot;English&quot;, 30),
 }
 
 
@@ -838,7 +798,10 @@ def test_brier_signed_gain():
     scores = torch.tensor([.5, .5], requires_grad=True)
     policy_loss(scores, b - b.flip(0)).backward()
     assert scores.grad[0] &lt; 0 &lt; scores.grad[1]
-    assert policy_loss(scores, torch.zeros(2)).item() == pytest.approx(.0125)
+    assert policy_loss(scores, torch.zeros(2)).item() == pytest.approx(.005)
+    q = torch.tensor([0., 1.])
+    gains = torch.tensor([-1e-5, 1e-5])
+    assert policy_loss(q, gains).item() == pytest.approx(-.24)
 
 
 def test_prefixes():
@@ -959,17 +922,17 @@ def brier(logits, labels):
 
 
 def policy_loss(scores, gain):
-    &quot;&quot;&quot;Eq. 8 over the concatenated, unpadded target positions of a batch.&quot;&quot;&quot;
+    &quot;&quot;&quot;Eq. 7 over the concatenated, unpadded target positions of a batch.&quot;&quot;&quot;
     gain = gain.detach()
     count, summed = total(torch.stack((gain.new_tensor(gain.numel()), gain.sum())))
     centered = gain - summed / count
     variance = total(centered.square().sum()) / count
-    normalized = centered / (variance + 1e-5).sqrt()
-    return (0.05 * scores.square() - scores * normalized).sum() / count
+    normalized = centered / (variance.sqrt() + 1e-5)
+    return (0.02 * scores.square() - scores * normalized).sum() / count
 
 
 def stable_lengths(matches):
-    &quot;&quot;&quot;Eq. 9. Each row compares teacher predictions to its full greedy output.
+    &quot;&quot;&quot;Eq. 8. Each row compares teacher predictions to its full greedy output.
 
     Forcing the full hypothesis is equivalent to greedy decoding up to the
     first disagreement. Everything beyond that disagreement is discarded.
@@ -1005,7 +968,7 @@ def stream(model, policy, video, alpha, chunk=15, limit=256):
 
 
 def lag_ms(positions, n, fps):
-    &quot;&quot;&quot;Eq. 19. Stop at the first emission with full input.&quot;&quot;&quot;
+    &quot;&quot;&quot;Eq. 18. Stop at the first emission with full input, or use all tokens.&quot;&quot;&quot;
     if not positions:
         raise ValueError(&quot;Average Lagging is undefined for an empty translation&quot;)
     end = positions.index(n) + 1 if n in positions else len(positions)
@@ -1301,7 +1264,7 @@ pytest&gt;=8,&lt;10
   <section id="overview" class="overview wrap section-space">
     <h2>Abstract</h2>
     <div class="prose">
-      <p>Simultaneous Sign Language Translation (SimulSLT) aims to incrementally translate sign video streams into spoken-language text in real time. Due to the uneven temporal distribution of linguistic information in sign language, achieving a balance between translation quality and latency remains a significant challenge. In this paper, we introduce a strategy to optimize this trade-off: wait for more input only if doing so provides informative context for next-token prediction. Based on this strategy, we propose BriG-SiSLT with an adaptive READ/WRITE policy supervised by Brier gain, which quantifies the predictive benefit of future frames. To adapt an offline SLT model for streaming inference under this policy, we formulate a three-stage training framework comprising offline training, hybrid prefix adaptation, and adaptive policy learning. During adaptation, we combine full-video, direct-prefix, and stable-prefix supervision to enable reliable translation from partial visual inputs. Our experiments on CSL-Daily, PHOENIX2014T, and How2Sign demonstrate that our approach achieves a better trade-off between translation quality and latency compared to existing methods. Our code is available in an anonymous repository.</p>
+      <p>Simultaneous Sign Language Translation (SimulSLT) aims to incrementally translate sign video streams into spoken-language text in real time. Due to the uneven temporal distribution of linguistic information in sign language, achieving a balance between translation quality and latency remains a significant challenge. Ideally, the model should emit a token (WRITE) once the observed visual context is sufficient and wait for more frames (READ) otherwise. Our intuition is that context sufficiency can be measured by whether additional visual information improves next-token prediction. Guided by this insight, we propose BriG-SiSLT with an adaptive READ/WRITE policy supervised by Brier gain, which quantifies the predictive benefit of future frames. To bridge offline training and streaming inference under this policy, we employ a three-stage training framework comprising offline training, hybrid prefix adaptation, and adaptive policy learning. During adaptation, we combine full-video, direct-prefix, and stable-prefix supervision to enable reliable translation from partial visual inputs. Our experiments on CSL-Daily, PHOENIX2014T, and How2Sign demonstrate that our approach achieves a better trade-off between translation quality and latency compared to existing methods. Streaming examples are available on our <a href="#demos">anonymous project page</a>.</p>
     </div>
   </section>
 
@@ -1328,7 +1291,7 @@ pytest&gt;=8,&lt;10
       <figure class="paper-figure framework-figure">
         <a href="assets/paper/framework.png" target="_blank" rel="noopener"><img src="assets/paper/framework.png" width="1840" height="740" loading="lazy" alt="Offline training, hybrid prefix adaptation and adaptive policy learning."></a>
       </figure>
-      <p>BriG-SiSLT adapts an offline translator using direct and stable prefixes. A small policy learns from Brier gain when to read another chunk and when to emit the next token.</p>
+      <p>After learning to translate full videos and partial inputs, the translator is frozen. A policy trained on Brier gain decides when to read more frames or emit the next token.</p>
     </div>
   </section>
 
@@ -1336,7 +1299,7 @@ pytest&gt;=8,&lt;10
     <h2>Main results</h2>
     <figure class="paper-figure comparison-figure">
       <a href="assets/paper/main-results.png" target="_blank" rel="noopener"><img src="assets/paper/main-results.png" width="1820" height="1084" loading="lazy" alt="Table 1. Offline and simultaneous translation results for CSL-Daily, PHOENIX2014T and How2Sign."></a>
-      <figcaption>Table 1. Low- and high-latency results (AL in ms). † Mean video duration. ♣ Same visual backbone.</figcaption>
+      <figcaption>Table 1. Offline and simultaneous translation across three datasets. Average Lagging is measured in milliseconds.</figcaption>
     </figure>
     <figure class="paper-figure comparison-figure">
       <a href="assets/paper/quality-latency.png" target="_blank" rel="noopener"><img src="assets/paper/quality-latency.png" width="1836" height="652" loading="lazy" alt="Figure 3. BLEU versus Average Lagging for four streaming methods and the offline translator."></a>
@@ -1830,9 +1793,9 @@ pytest&gt;=8,&lt;10
   </section>
 
   <details class="demo-notes wrap">
-    <summary>Video credits &amp; demo settings</summary>
-    <p><a href="https://how2sign.github.io/">How2Sign</a> · Duarte et al., CVPR 2021 · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Silent MP4 clips with recorded translations at 24 FPS. The opening replay adds hand landmarks and replaces the green background. The gallery uses 15-frame chunks, α = 0.05 and beam size 4.</p>
-    <p><a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> · Camgöz et al., CVPR 2018 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Frames encoded as MP4 at 25 FPS. These transfer examples use a CSL-Daily policy with 10-frame chunks, α = 0.045 and greedy decoding. The main experiments use 15-frame chunks.</p>
+    <summary>Video credits</summary>
+    <p><a href="https://how2sign.github.io/">How2Sign</a> · Duarte et al., CVPR 2021 · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Silent MP4 clips with recorded translations at 24 FPS. The opening replay adds hand landmarks and replaces the green background.</p>
+    <p><a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> · Camgöz et al., CVPR 2018 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Frames encoded as MP4 at 25 FPS. These examples use a policy transferred from CSL-Daily.</p>
   </details>
 </main>
 <footer class="wrap"><a class="brand" href="#">BriG-SiSLT</a><p>Anonymous Authors</p><a href="#main">Back to top</a></footer>
