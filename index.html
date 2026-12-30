@@ -89,8 +89,7 @@ bash brig_sislt/scripts/evaluate.sh How2Sign data/How2Sign/test.jsonl pose.pt
 </code></pre>
 <p>The <a href="#src-brig_sislt-evaluation-evaluate-py">evaluator</a> saves BLEU-4, ROUGE-L and streaming latency under <code>runs/How2Sign/evaluation/test/</code>.</p>
 <h3>Translate a single clip</h3>
-<p>For a 24 FPS video, pass the source frame rate to align timestamps with playback.</p>
-<pre><code class="language-bash">python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05 --fps 24
+<pre><code class="language-bash">python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05
 </code></pre>
 </div>
 <h2 id="sources">Source files</h2>
@@ -378,27 +377,23 @@ def rouge_l(hyp, ref):
     return 200 * previous[-1] / max(1, len(hyp) + len(ref))
 
 
-def trace_fps(row):
-    # Older How2Sign traces stored 24 FPS timestamps without a rate field.
-    if &quot;fps&quot; in row:
-        return row[&quot;fps&quot;]
-    if row[&quot;dataset&quot;] == &quot;How2Sign&quot; and row.get(&quot;times_s&quot;):
-        if row[&quot;times_s&quot;][0] == row[&quot;positions&quot;][0] / 24:
-            return 24
-    return DATASETS[row[&quot;dataset&quot;]][2]
-
-
 def score(records):
     first = records[0]
-    fps = trace_fps(first)
+    fps = DATASETS[first[&quot;dataset&quot;]][2]
     metric = BLEU(tokenize=&quot;zh&quot; if first[&quot;dataset&quot;] == &quot;CSL-Daily&quot; else &quot;13a&quot;)
     refs, hyps, lag, rouge = [], [], [], []
     for row in records:
-        if trace_fps(row) != fps or any(row[k] != first[k] for k in (&quot;dataset&quot;, &quot;alpha&quot;, &quot;chunk&quot;)):
+        if any(row[k] != first[k] for k in (&quot;dataset&quot;, &quot;alpha&quot;, &quot;chunk&quot;)):
             raise ValueError(&quot;Mixed evaluation settings in one trace&quot;)
         refs.append(row[&quot;reference&quot;])
         hyps.append(row[&quot;translation&quot;])
         if first[&quot;alpha&quot;] is not None:
+            if row.get(&quot;fps&quot;, fps) != fps:
+                raise ValueError(&quot;Trace frame rate differs from the evaluation protocol&quot;)
+            if &quot;times_s&quot; in row:
+                times = [t / fps for t in row[&quot;positions&quot;]]
+                if len(times) != len(row[&quot;times_s&quot;]) or not np.allclose(times, row[&quot;times_s&quot;], atol=0.0005):
+                    raise ValueError(&quot;Emission timestamps disagree with the recorded frame positions&quot;)
             lag.append(lag_ms(row[&quot;positions&quot;], row[&quot;frames&quot;], fps))
         rouge.append(rouge_l(metric.tokenizer(hyps[-1]).split(), metric.tokenizer(refs[-1]).split()))
     return dict(dataset=first[&quot;dataset&quot;], fps=fps, alpha=first[&quot;alpha&quot;], chunk=first[&quot;chunk&quot;],
@@ -1794,8 +1789,8 @@ pytest&gt;=8,&lt;10
 
   <details class="demo-notes wrap">
     <summary>Video credits</summary>
-    <p><a href="https://how2sign.github.io/">How2Sign</a> · Duarte et al., CVPR 2021 · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Silent MP4 clips with recorded translations at 24 FPS. The opening replay adds hand landmarks and replaces the green background.</p>
-    <p><a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> · Camgöz et al., CVPR 2018 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Frames encoded as MP4 at 25 FPS. These examples use a policy transferred from CSL-Daily.</p>
+    <p><a href="https://how2sign.github.io/">How2Sign</a> · Duarte et al., CVPR 2021 · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Silent clips with recorded translations. The opening replay adds hand landmarks and replaces the green background.</p>
+    <p><a href="https://www-i6.informatik.rwth-aachen.de/~koller/RWTH-PHOENIX-2014-T/">RWTH-PHOENIX-Weather 2014 T</a> · Camgöz et al., CVPR 2018 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Frames encoded as MP4. These examples use a policy transferred from CSL-Daily.</p>
   </details>
 </main>
 <footer class="wrap"><a class="brand" href="#">BriG-SiSLT</a><p>Anonymous Authors</p><a href="#main">Back to top</a></footer>

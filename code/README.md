@@ -43,8 +43,6 @@ The [evaluator](brig_sislt/evaluation/evaluate.py) saves BLEU-4, ROUGE-L and str
 
 ### Translate a single clip
 
-For a 24 FPS video, pass the source frame rate to align timestamps with playback.
-
 ```bash
-python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05 --fps 24
+python -m brig_sislt.evaluation.infer How2Sign clip.npy --backbone pose.pt --alpha 0.05
 ```

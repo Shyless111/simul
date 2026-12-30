@@ -22,27 +22,23 @@ def rouge_l(hyp, ref):
     return 200 * previous[-1] / max(1, len(hyp) + len(ref))
 
 
-def trace_fps(row):
-    # Older How2Sign traces stored 24 FPS timestamps without a rate field.
-    if "fps" in row:
-        return row["fps"]
-    if row["dataset"] == "How2Sign" and row.get("times_s"):
-        if row["times_s"][0] == row["positions"][0] / 24:
-            return 24
-    return DATASETS[row["dataset"]][2]
-
-
 def score(records):
     first = records[0]
-    fps = trace_fps(first)
+    fps = DATASETS[first["dataset"]][2]
     metric = BLEU(tokenize="zh" if first["dataset"] == "CSL-Daily" else "13a")
     refs, hyps, lag, rouge = [], [], [], []
     for row in records:
-        if trace_fps(row) != fps or any(row[k] != first[k] for k in ("dataset", "alpha", "chunk")):
+        if any(row[k] != first[k] for k in ("dataset", "alpha", "chunk")):
             raise ValueError("Mixed evaluation settings in one trace")
         refs.append(row["reference"])
         hyps.append(row["translation"])
         if first["alpha"] is not None:
+            if row.get("fps", fps) != fps:
+                raise ValueError("Trace frame rate differs from the evaluation protocol")
+            if "times_s" in row:
+                times = [t / fps for t in row["positions"]]
+                if len(times) != len(row["times_s"]) or not np.allclose(times, row["times_s"], atol=0.0005):
+                    raise ValueError("Emission timestamps disagree with the recorded frame positions")
             lag.append(lag_ms(row["positions"], row["frames"], fps))
         rouge.append(rouge_l(metric.tokenizer(hyps[-1]).split(), metric.tokenizer(refs[-1]).split()))
     return dict(dataset=first["dataset"], fps=fps, alpha=first["alpha"], chunk=first["chunk"],
