@@ -35,8 +35,10 @@ python -m brig_sislt.data.prepare How2Sign test labels.test pose/test data/How2S
 ### Train and evaluate
 
 ```bash
-bash brig_sislt/scripts/train.sh How2Sign data/How2Sign/train.jsonl pose.pt
-bash brig_sislt/scripts/evaluate.sh How2Sign data/How2Sign/test.jsonl pose.pt
+dataset=How2Sign
+datasets="data/${dataset}"
+bash brig_sislt/scripts/train.sh "${dataset}" "${datasets}/train.jsonl" pose.pt
+bash brig_sislt/scripts/evaluate.sh "${dataset}" "${datasets}/test.jsonl" pose.pt
 ```
 
 The [evaluator](brig_sislt/evaluation/evaluate.py) saves BLEU-4, ROUGE-L and streaming latency under `runs/How2Sign/evaluation/test/`.
